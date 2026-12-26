@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أميغوز | Amigo's</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07090f; --bg-elev: #0e1320; --card: rgba(16, 22, 36, 0.78);
+      --border: rgba(255, 255, 255, 0.1); --text: #f3f6fb; --muted: #9aa7bd;
+      --accent: #38bdf8; --accent-soft: rgba(56, 189, 248, 0.16); --radius: 18px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', system-ui, sans-serif;
+      background: radial-gradient(circle at 50% -10%, rgba(56, 189, 248, 0.18), transparent 45%),
+                  radial-gradient(circle at 12% 85%, rgba(34, 197, 94, 0.1), transparent 40%),
+                  radial-gradient(circle at 88% 80%, rgba(37, 99, 235, 0.14), transparent 42%), var(--bg);
+      color: var(--text); min-height: 100vh; line-height: 1.65; overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font-family: inherit; }
+    .topbar {
+      position: sticky; top: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 20px; background: rgba(7, 9, 15, 0.72); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border);
+    }
+    .brand-mini { display: flex; align-items: center; gap: 10px; font-weight: 800; cursor: pointer; }
+    .brand-mini img { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); }
+    .menu-btn {
+      width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); display: grid; place-items: center; cursor: pointer;
+    }
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px);
+      z-index: 60; opacity: 0; pointer-events: none; transition: 0.22s ease;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer {
+      position: fixed; top: 0; right: -300px; width: 280px; height: 100%; background: #0b0f1a;
+      border-left: 1px solid var(--border); z-index: 70; padding: 24px 18px; display: flex; flex-direction: column; gap: 10px;
+      transition: 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .drawer.open { right: 0; }
+    .drawer-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; margin-bottom: 8px; border-bottom: 1px solid var(--border); font-weight: 800; }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-radius: 14px;
+      background: transparent; border: 1px solid transparent; color: var(--text); font-weight: 700; text-align: right; cursor: pointer;
+    }
+    .nav-item.active { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+    <script>
+    const ASSETS = {
+      amigosLogo: "./assets/amigos.png",
+      brofLogo: "./assets/brof.png",
+      muvxnLogo: "./assets/muvxn.png",
+      ab2dyLogo: "./assets/ab2dy.png"
+    };
+
+    const PLATFORMS = {
+      kick: { label: "Kick", color: "#53fc18", svg: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 8v8M15 8l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' },
+      tiktok: { label: "TikTok", color: "#ff2d55", svg: '<path d="M14 4v9.5a3.5 3.5 0 1 1-3-3.46" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M14 4c1.2 2.2 3 3.4 5 3.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' },
+      x: { label: "X", color: "#e5e7eb", svg: '<path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>' },
+      snapchat: { label: "Snapchat", color: "#facc15", svg: '<path d="M12 4c2.8 0 4.5 2 4.5 4.8 0 1.8.8 3.2 2.5 4-1 .5-1.5 1.1-1.5 1.6 0 .8 1 1.4 1 2-1.8.3-3.2 1.2-6.5 1.2s-4.7-.9-6.5-1.2c0-.6 1-1.2 1-2 0-.5-.5-1.1-1.5-1.6 1.7-.8 2.5-2.2 2.5-4C7.5 6 9.2 4 12 4z" fill="none" stroke="currentColor" stroke-width="1.8"/>' },
+      instagram: { label: "Instagram", color: "#f472b6", svg: '<rect x="4" y="4" width="16" height="16" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/>' },
+      whatsapp: { label: "WhatsApp", color: "#22c55e", svg: '<path d="M12 4a8 8 0 0 0-6.9 12L4 20l4.2-1.1A8 8 0 1 0 12 4z" fill="none" stroke="currentColor" stroke-width="2"/>' },
+      discord: { label: "Discord", color: "#818cf8", svg: '<rect x="3" y="6" width="18" height="12" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9.5" cy="12" r="1.4" fill="currentColor"/><circle cx="14.5" cy="12" r="1.4" fill="currentColor"/>' }
+    };
+    const MEMBERS = [
+      {
+        id: "brof", name: "brof", accent: "#38bdf8", logo: ASSETS.brofLogo,
+        characters: [{ name: "نواف", role: "مجرم" }, { name: "بروف", role: "عسكري و مسعف" }, { name: "حيدر جعفر", role: "عسكري" }],
+        links: [
+          { key: "kick", label: "Kick", url: "https://kick.com/brof2" },
+          { key: "tiktok", label: "TikTok", url: "https://www.tiktok.com/@b80?_t=ZS-8xwUXgcW4Ar&_r=1" },
+          { key: "x", label: "X", url: "https://x.com/n4wav_?s=21&t=pY554_86GvlHe_zjLDDN7A" },
+          { key: "snapchat", label: "Snapchat", url: "https://snapchat.com/t/2soHVZkI" },
+          { key: "instagram", label: "Instagram", url: "https://www.instagram.com/n4wav?fqnt=cGZoY3l2eDEyYnJk" },
+          { key: "whatsapp", label: "WhatsApp", url: "https://whatsapp.com/channel/0029VaeCWaxGpLHGtuhqZd35" },
+          { key: "discord", label: "Discord", url: "https://discord.gg/migo" }
+        ]
+      },
+      {
+        id: "muvxn", name: "Muvxn", accent: "#3b82f6", logo: ASSETS.muvxnLogo,
+        characters: [{ name: "مصعب السلطان", role: "عسكري IAA" }, { name: "نورمن", role: "مجرم" }, { name: "راشد الماجد", role: "عسكري مسعف" }, { name: "حسنين البرطمي", role: "عسكري" }],
+        links: [
+          { key: "kick", label: "Kick", url: "https://kick.com/muvxn" },
+          { key: "tiktok", label: "TikTok", url: "https://www.tiktok.com/@l4u" },
+          { key: "x", label: "X", url: "https://twitter.com/Muvxn_" },
+          { key: "snapchat", label: "Snapchat", url: "https://snapchat.com/add/musaab.70?invite_id=y5lIjTcn&locale=en_BH&share_id=5l-ULcmlQ6iqfO1mHL5sbQ&sid=45e4330f076341cbbda67cec12972724" },
+          { key: "instagram", label: "Instagram", url: "https://www.instagram.com/muvxn1/" },
+          { key: "whatsapp", label: "WhatsApp", url: "https://whatsapp.com/channel/0029VaeCWaxGpLHGtuhqZd35" },
+          { key: "discord", label: "Discord", url: "https://discord.gg/migo" }
+        ]
+      },
+      {
+        id: "ab2dy", name: "Ab2dy", accent: "#22c55e", logo: ASSETS.ab2dyLogo,
+        characters: [{ name: "ابو جيزن", role: "مجرم" }, { name: "رابح صقر", role: "مجرم" }, { name: "عبدالله عبدالعزيز", role: "IAA" }],
+        links: [
+          { key: "kick", label: "Kick", url: "https://kick.com/ab2dy" },
+          { key: "tiktok", label: "TikTok", url: "https://www.tiktok.com/@s2c" },
+          { key: "x", label: "X", url: "https://x.com/x2bed" },
+          { key: "whatsapp", label: "WhatsApp", url: "https://whatsapp.com/channel/0029Vajy8hQ2ZjCs85K37d3y" },
+          { key: "discord", label: "Discord", url: "https://discord.gg/Migo" }
+        ]
+      }
+    ];
+
+    const HASHTAGS = ["الكل", "#ابو_جيزن", "#Ab2by", "#Muvxn", "#مصعب_السلطان", "#بروف", "#brof"];
+    const DEFAULT_MEDIA = [
+      { id: 1, type: "videos", tag: "#ابو_جيزن", account: "@s2c", url: "https://www.tiktok.com/@s2c", cover: ASSETS.ab2dyLogo },
+      { id: 2, type: "videos", tag: "#Ab2by", account: "@s2c", url: "https://www.tiktok.com/@s2c", cover: ASSETS.ab2dyLogo },
+      { id: 3, type: "videos", tag: "#Muvxn", account: "@l4u", url: "https://www.tiktok.com/@l4u", cover: ASSETS.muvxnLogo },
+      { id: 4, type: "videos", tag: "#مصعب_السلطان", account: "@l4u", url: "https://www.tiktok.com/@l4u", cover: ASSETS.muvxnLogo },
+      { id: 5, type: "videos", tag: "#بروف", account: "@b80", url: "https://www.tiktok.com/@b80", cover: ASSETS.brofLogo },
+      { id: 6, type: "videos", tag: "#brof", account: "@b80", url: "https://www.tiktok.com/@b80", cover: ASSETS.brofLogo }
+    ];
+     <body>
+  <header class="topbar">
+    <div class="brand-mini" onclick="navigate('home')">
+      <img id="topLogo" alt="Amigo's" />
+      <span>أميغوز | Amigo's</span>
+    </div>
+    <button class="menu-btn" aria-label="القائمة" onclick="toggleDrawer(true)">
+      <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <line x1="4" y1="7" x2="20" y2="7" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="17" x2="20" y2="17" />
+      </svg>
+    </button>
+  </header>
+
+  <div id="drawerBackdrop" class="drawer-backdrop" onclick="toggleDrawer(false)"></div>
+  <aside id="drawer" class="drawer" aria-label="القائمة الرئيسية">
+    <div class="drawer-head">
+      <span>القائمة</span>
+      <button class="menu-btn" style="width:34px;height:34px;" onclick="toggleDrawer(false)">✕</button>
+    </div>
+    <button class="nav-item active" data-view="home" onclick="navigate('home')">الرئيسية</button>
+    <button class="nav-item" data-view="members" onclick="navigate('members')">حساباتهم</button>
+    <button class="nav-item" data-view="media" onclick="navigate('media')">مقاطع وصور عنهم</button>
+  </aside>
+        <main class="container">
+    <section id="view-home" class="view active">
+      <div class="hero">
+        <img id="heroLogo" class="hero-logo" alt="شعار أميغوز" />
+        <h1>أميغوز</h1>
+        <p class="disclaimer">
+          هذا الموقع مخصص لحسابات وتعريف أعضاء سيرفر Amigo’s وتم صنعه من شخص ولا يمت بأي صلة لأعضاء السيرفر [تجريبي]
+        </p>
+        <div id="homeQuickLinks" class="quick-strip"></div>
+      </div>
+    </section>
+
+    <section id="view-members" class="view">
+      <h2 class="section-title">حساباتهم</h2>
+      <div id="membersGrid" class="members-grid"></div>
+    </section>
+
+    <section id="view-profile" class="view">
+      <button class="back-btn" onclick="navigate('members')">→ رجوع إلى حساباتهم</button>
+      <div id="profileContent"></div>
+    </section>
+
+    <section id="view-media" class="view">
+      <h2 class="section-title">مقاطع وصور عنهم</h2>
+      <div class="media-controls">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="videos" onclick="setMediaTab('videos')">مقاطع</button>
+          <button class="tab-btn" data-tab="images" onclick="setMediaTab('images')">صور</button>
+        </div>
+      </div>
+      <div id="hashtagBar" class="hashtag-bar"></div>
+      <form class="add-box" onsubmit="addMediaItem(event)">
+        <select id="newType" class="field">
+          <option value="videos">مقطع تيك توك</option>
+          <option value="images">صورة تيك توك</option>
+        </select>
+        <select id="newTag" class="field">
+          <option value="#ابو_جيزن">#ابو_جيزن</option>
+          <option value="#Ab2by">#Ab2by</option>
+          <option value="#Muvxn">#Muvxn</option>
+          <option value="#مصعب_السلطان">#مصعب_السلطان</option>
+          <option value="#بروف">#بروف</option>
+          <option value="#brof">#brof</option>
+        </select>
+        <input id="newAccount" class="field" placeholder="اسم الحساب (مثال: @s2c)" required />
+        <input id="newUrl" class="field" type="url" placeholder="رابط التيك توك https://..." required />
+        <input id="newCover" class="field" type="url" placeholder="رابط صورة الغلاف (اختياري)" />
+        <button class="btn-primary" type="submit">إضافة</button>
+      </form>
+      <div id="mediaGrid" class="media-grid"></div>
+    </section>
+  </main>
+        <script>
+    const ASSETS = {
+      amigosLogo: "./assets/amigos.png",
+      brofLogo: "./assets/brof.png",
+      muvxnLogo: "./assets/muvxn.png",
+      ab2dyLogo: "./assets/ab2dy.png"
+    };
+
+    const PLATFORMS = {
+      kick: { label: "Kick", color: "#53fc18", svg: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 8v8M15 8l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' },
+      tiktok: { label: "TikTok", color: "#ff2d55", svg: '<path d="M14 4v9.5a3.5 3.5 0 1 1-3-3.46" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M14 4c1.2 2.2 3 3.4 5 3.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' },
+      x: { label: "X", color: "#e5e7eb", svg: '<path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>' },
+      snapchat: { label: "Snapchat", color: "#facc15", svg: '<path d="M12 4c2.8 0 4.5 2 4.5 4.8 0 1.8.8 3.2 2.5 4-1 .5-1.5 1.1-1.5 1.6 0 .8 1 1.4 1 2-1.8.3-3.2 1.2-6.5 1.2s-4.7-.9-6.5-1.2c0-.6 1-1.2 1-2 0-.5-.5-1.1-1.5-1.6 1.7-.8 2.5-2.2 2.5-4C7.5 6 9.2 4 12 4z" fill="none" stroke="currentColor" stroke-width="1.8"/>' },
+      instagram: { label: "Instagram", color: "#f472b6", svg: '<rect x="4" y="4" width="16" height="16" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/>' },
+      whatsapp: { label: "WhatsApp", color: "#22c55e", svg: '<path d="M12 4a8 8 0 0 0-6.9 12L4 20l4.2-1.1A8 8 0 1 0 12 4z" fill="none" stroke="currentColor" stroke-width="2"/>' },
+      discord: { label: "Discord", color: "#818cf8", svg: '<rect x="3" y="6" width="18" height="12" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9.5" cy="12" r="1.4" fill="currentColor"/><circle cx="14.5" cy="12" r="1.4" fill="currentColor"/>' }
+    };
+   const MEMBERS = [
+      {
+        id: "brof", name: "brof", accent: "#38bdf8", logo: ASSETS.brofLogo,
+        characters: [{ name: "نواف", role: "مجرم" }, { name: "بروف", role: "عسكري و مسعف" }, { name: "حيدر جعفر", role: "عسكري" }],
+        links: [
+          { key: "kick", label: "Kick", url: "https://kick.com/brof2" },
+          { key: "tiktok", label: "TikTok", url: "https://www.tiktok.com/@b80?_t=ZS-8xwUXgcW4Ar&_r=1" },
+          { key: "x", label: "X", url: "https://x.com/n4wav_?s=21&t=pY554_86GvlHe_zjLDDN7A" },
+          { key: "snapchat", label: "Snapchat", url: "https://snapchat.com/t/2soHVZkI" },
+          { key: "instagram", label: "Instagram", url: "https://www.instagram.com/n4wav?fqnt=cGZoY3l2eDEyYnJk" },
+          { key: "whatsapp", label: "WhatsApp", url: "https://whatsapp.com/channel/0029VaeCWaxGpLHGtuhqZd35" },
+          { key: "discord", label: "Discord", url: "https://discord.gg/migo" }
+        ]
+      },
+      {
+        id: "muvxn", name: "Muvxn", accent: "#3b82f6", logo: ASSETS.muvxnLogo,
+        characters: [{ name: "مصعب السلطان", role: "عسكري IAA" }, { name: "نورمن", role: "مجرم" }, { name: "راشد الماجد", role: "عسكري مسعف" }, { name: "حسنين البرطمي", role: "عسكري" }],
+        links: [
+          { key: "kick", label: "Kick", url: "https://kick.com/muvxn" },
+          { key: "tiktok", label: "TikTok", url: "https://www.tiktok.com/@l4u" },
+          { key: "x", label: "X", url: "https://twitter.com/Muvxn_" },
+          { key: "snapchat", label: "Snapchat", url: "https://snapchat.com/add/musaab.70?invite_id=y5lIjTcn&locale=en_BH&share_id=5l-ULcmlQ6iqfO1mHL5sbQ&sid=45e4330f076341cbbda67cec12972724" },
+          { key: "instagram", label: "Instagram", url: "https://www.instagram.com/muvxn1/" },
+          { key: "whatsapp", label: "WhatsApp", url: "https://whatsapp.com/channel/0029VaeCWaxGpLHGtuhqZd35" },
+          { key: "discord", label: "Discord", url: "https://discord.gg/migo" }
+        ]
+      },
+      {
+        id: "ab2dy", name: "Ab2dy", accent: "#22c55e", logo: ASSETS.ab2dyLogo,
+        characters: [{ name: "ابو جيزن", role: "مجرم" }, { name: "رابح صقر", role: "مجرم" }, { name: "عبدالله عبدالعزيز", role: "IAA" }],
+        links: [
+          { key: "kick", label: "Kick", url: "https://kick.com/ab2dy" },
+          { key: "tiktok", label: "TikTok", url: "https://www.tiktok.com/@s2c" },
+          { key: "x", label: "X", url: "https://x.com/x2bed" },
+          { key: "whatsapp", label: "WhatsApp", url: "https://whatsapp.com/channel/0029Vajy8hQ2ZjCs85K37d3y" },
+          { key: "discord", label: "Discord", url: "https://discord.gg/Migo" }
+        ]
+      }
+    ];
+                       const HASHTAGS = ["الكل", "#ابو_جيزن", "#Ab2by", "#Muvxn", "#مصعب_السلطان", "#بروف", "#brof"];
+    const DEFAULT_MEDIA = [
+      { id: 1, type: "videos", tag: "#ابو_جيزن", account: "@s2c", url: "https://www.tiktok.com/@s2c", cover: ASSETS.ab2dyLogo },
+      { id: 2, type: "videos", tag: "#Ab2by", account: "@s2c", url: "https://www.tiktok.com/@s2c", cover: ASSETS.ab2dyLogo },
+      { id: 3, type: "videos", tag: "#Muvxn", account: "@l4u", url: "https://www.tiktok.com/@l4u", cover: ASSETS.muvxnLogo },
+      { id: 4, type: "videos", tag: "#مصعب_السلطان", account: "@l4u", url: "https://www.tiktok.com/@l4u", cover: ASSETS.muvxnLogo },
+      { id: 5, type: "videos", tag: "#بروف", account: "@b80", url: "https://www.tiktok.com/@b80", cover: ASSETS.brofLogo },
+      { id: 6, type: "videos", tag: "#brof", account: "@b80", url: "https://www.tiktok.com/@b80", cover: ASSETS.brofLogo }
+    ];
+    const STORAGE_FOLLOWERS = "amigos_followers_v1", STORAGE_MEDIA = "amigos_media_v1";
+    let followers = JSON.parse(localStorage.getItem(STORAGE_FOLLOWERS) || "{}");
+    let mediaItems = JSON.parse(localStorage.getItem(STORAGE_MEDIA) || "null") || DEFAULT_MEDIA;
+    let activeTab = "videos", activeTag = "الكل";
+     const platformIcon = (key) => { const p = PLATFORMS[key] || PLATFORMS.tiktok; return `<svg class="icon-svg" style="color:${p.color}" viewBox="0 0 24 24">${p.svg}</svg>`; };
+    const toggleDrawer = (open) => { document.getElementById("drawer").classList.toggle("open", open); document.getElementById("drawerBackdrop").classList.toggle("open", open); };
+
+    function navigate(viewName, memberId = null) {
+      toggleDrawer(false);
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(`view-${viewName}`).classList.add("active");
+      document.querySelectorAll(".nav-item").forEach(btn => btn.classList.toggle("active", btn.dataset.view === viewName || (viewName === "profile" && btn.dataset.view === "members")));
+      if (viewName === "profile" && memberId) renderProfile(memberId);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderHome() {
+      document.getElementById("topLogo").src = ASSETS.amigosLogo;
+      document.getElementById("heroLogo").src = ASSETS.amigosLogo;
+      const featured = [
+        { member: "brof", key: "snapchat", label: "سناب بروف", url: MEMBERS[0].links[3].url },
+        { member: "brof", key: "kick", label: "كيك بروف", url: MEMBERS[0].links[0].url },
+        { member: "Muvxn", key: "tiktok", label: "تيك توك موفكسن", url: MEMBERS[1].links[1].url },
+        { member: "Ab2dy", key: "kick", label: "كيك عبادي", url: MEMBERS[2].links[0].url }
+      ];
+      document.getElementById("homeQuickLinks").innerHTML = featured.map(i => `<a class="link-pill" href="${i.url}" target="_blank" rel="noopener noreferrer"><div class="link-pill-left">${platformIcon(i.key)}<span>${i.label}</span></div><span class="badge-member">${i.member}</span></a>`).join("");
+    }
+
+    function renderMembers() {
+      document.getElementById("membersGrid").innerHTML = MEMBERS.map(m => `<article class="member-card" style="--m-accent:${m.accent}" onclick="navigate('profile','${m.id}')"><img src="${m.logo}" alt="${m.name}" /><div class="member-name">${m.name}</div><div class="member-role-note">اضغط لفتح ملف التعريف والشخصيات</div><div class="char-chips">${m.characters.map(c => `<span class="chip">${c.name} •${c.role}</span>`).join("")}</div></article>`).join("");
+    }
+
+    function renderProfile(id) {
+      const m = MEMBERS.find(x => x.id === id);
+      if (!m) return;
+      const container = document.getElementById("profileContent");
+      container.style.setProperty("--m-accent", m.accent);
+      container.innerHTML = `<div class="profile-header"><img src="${m.logo}" alt="${m.name}" /><div><h2 style="font-size:1.7rem;font-weight:800;">${m.name}</h2><p style="color:var(--muted);">شخصيات العضو والحسابات مع عدد المتابعين</p></div></div><div class="profile-grid"><div class="panel"><h3>الشخصيات</h3>${m.characters.map(c => `<div class="char-row"><span>${c.name}</span><span class="char-tag">${   
+      
