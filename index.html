@@ -7,11 +7,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-deep: #070d1d;
-      --bg-mid: #10203e;
-      --glass: rgba(16, 30, 58, 0.72);
-      --glass-strong: rgba(21, 39, 75, 0.88);
-      --border: rgba(155, 195, 255, 0.22);
+      --glass: rgba(15, 29, 58, 0.72);
+      --glass-strong: rgba(20, 38, 74, 0.9);
+      --border: rgba(162, 204, 255, 0.24);
       --text: #f4f7fc;
       --muted: #a6bbd6;
       --accent-brof: #38bdf8;
@@ -37,7 +35,6 @@
       position: relative;
     }
 
-    /* أشعة ضوء سينمائية مستوحاة من الصورة */
     .light-beams {
       position: fixed;
       inset: -15%;
@@ -89,47 +86,101 @@
       position: fixed;
       inset: 0;
       background: rgba(3, 7, 16, 0.65);
-      backdrop-filter: blur(4px);
+      backdrop-filter: blur(5px);
       z-index: 1050;
       display: none;
     }
     .backdrop.show { display: block; }
 
-    /* القائمة الجانبية (3 خيارات فقط) */
+    /* قائمة جانبية فخمة بنصوص مفتوحة بدون صناديق */
     .sidebar {
       position: fixed;
       top: 0;
-      right: -300px;
-      width: 285px;
+      right: -310px;
+      width: 295px;
       height: 100%;
-      background: rgba(11, 21, 43, 0.95);
-      backdrop-filter: blur(18px);
-      border-left: 1px solid var(--border);
-      padding: 88px 20px 24px;
+      background:
+        radial-gradient(circle at top right, rgba(114, 178, 255, 0.2), transparent 55%),
+        rgba(8, 16, 34, 0.92);
+      backdrop-filter: blur(22px);
+      border-left: 1px solid rgba(173, 214, 255, 0.22);
+      padding: 86px 26px 28px;
       z-index: 1100;
-      transition: right 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: right 0.34s cubic-bezier(0.22, 1, 0.36, 1);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      justify-content: space-between;
     }
     .sidebar.open { right: 0; }
 
+    .sidebar-brand {
+      border-bottom: 1px solid rgba(173, 214, 255, 0.16);
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+    }
+    .sidebar-brand strong {
+      display: block;
+      font-size: 1.35rem;
+      letter-spacing: 0.4px;
+      color: #eef6ff;
+    }
+    .sidebar-brand span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
     .nav-item {
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text);
-      border: 1px solid transparent;
-      border-radius: 16px;
-      padding: 14px 18px;
+      position: relative;
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 14px 8px 14px 0;
       text-align: right;
-      font-size: 1rem;
+      font-size: 1.08rem;
       font-weight: 700;
       cursor: pointer;
-      transition: 0.22s;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: color 0.22s, transform 0.22s;
     }
-    .nav-item:hover, .nav-item.active {
-      border-color: rgba(173, 214, 255, 0.55);
-      background: linear-gradient(90deg, rgba(108, 168, 255, 0.22), rgba(255, 255, 255, 0.04));
+    .nav-item::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 4px;
+      width: 0;
+      height: 1.8px;
+      background: linear-gradient(90deg, #9ed0ff, transparent);
+      transition: width 0.28s ease;
     }
+    .nav-item:hover,
+    .nav-item.active {
+      color: #ffffff;
+      transform: translateX(-4px);
+    }
+    .nav-item:hover::after,
+    .nav-item.active::after {
+      width: 78%;
+    }
+    .nav-dot {
+      font-size: 0.75rem;
+      opacity: 0.65;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid rgba(173, 214, 255, 0.14);
+      padding-top: 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .sidebar-footer strong { color: #dceeff; }
 
     /* الصفحات */
     .view {
@@ -149,10 +200,7 @@
     }
 
     /* الصفحة الرئيسية */
-    .hero {
-      text-align: center;
-      margin-bottom: 34px;
-    }
+    .hero { text-align: center; margin-bottom: 32px; }
     .kicker {
       display: inline-flex;
       align-items: center;
@@ -181,16 +229,15 @@
       height: 100%;
       object-fit: cover;
       border-radius: 999px;
-      background: var(--bg-mid);
+      background: #10203e;
     }
     .hero h1 {
       font-size: clamp(2.2rem, 5vw, 3.2rem);
       font-weight: 900;
-      letter-spacing: 0.5px;
       background: linear-gradient(180deg, #ffffff 0%, #bdd8ff 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .hero-quote {
       font-size: 0.92rem;
@@ -200,7 +247,7 @@
     }
     .disclaimer {
       max-width: 660px;
-      margin: 0 auto 24px;
+      margin: 0 auto 22px;
       color: var(--muted);
       background: var(--glass);
       backdrop-filter: blur(14px);
@@ -216,25 +263,18 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 12px;
       max-width: 720px;
-      margin: 0 auto 28px;
+      margin: 0 auto 24px;
     }
     .stat-pill {
       background: var(--glass);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 14px 12px;
+      padding: 13px 12px;
       text-align: center;
     }
-    .stat-pill strong {
-      display: block;
-      font-size: 1.15rem;
-      color: #e8f2ff;
-    }
-    .stat-pill span {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
+    .stat-pill strong { display: block; font-size: 1.12rem; color: #e8f2ff; }
+    .stat-pill span { font-size: 0.79rem; color: var(--muted); }
 
     /* شريط متحرك أفقي */
     .marquee-wrap {
@@ -276,36 +316,24 @@
     .link-pill strong { font-size: 0.94rem; }
     .link-pill span { font-size: 0.75rem; color: var(--muted); }
 
-    /* عناوين الأقسام */
-    .page-title {
-      font-size: 1.75rem;
-      font-weight: 900;
-      margin-bottom: 8px;
-    }
-    .page-sub {
-      color: var(--muted);
-      font-size: 0.92rem;
-      margin-bottom: 22px;
-    }
-    .section-label {
-      font-size: 1.08rem;
-      font-weight: 800;
-      margin-bottom: 12px;
-      color: #dceaff;
-    }
+    .page-title { font-size: 1.75rem; font-weight: 900; margin-bottom: 6px; }
+    .page-sub { color: var(--muted); font-size: 0.92rem; margin-bottom: 20px; }
+    .section-label { font-size: 1.08rem; font-weight: 800; margin-bottom: 12px; color: #dceaff; }
 
-    /* صفحة حساباتهم */
+    /* صفحة حساباتهم — مزينة ومتماسكة بدون فراغ ممل */
     .members-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
+      gap: 15px;
     }
     .member-card {
-      background: var(--glass);
+      background:
+        radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--member-accent) 22%, transparent), transparent 68%),
+        var(--glass);
       backdrop-filter: blur(16px);
       border: 1px solid var(--border);
       border-radius: 26px;
-      padding: 22px 14px;
+      padding: 20px 14px 16px;
       text-align: center;
       cursor: pointer;
       position: relative;
@@ -316,23 +344,32 @@
       content: "";
       position: absolute;
       inset: 0 0 auto 0;
-      height: 4px;
-      background: var(--member-accent, #7cb4ff);
-      opacity: 0.9;
+      height: 3.5px;
+      background: linear-gradient(90deg, transparent, var(--member-accent), transparent);
+    }
+    .member-card::after {
+      content: "✦";
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      font-size: 0.75rem;
+      color: var(--member-accent);
+      opacity: 0.75;
     }
     .member-card:hover {
-      transform: translateY(-6px);
-      border-color: var(--member-accent, #b5d6ff);
-      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.35);
+      transform: translateY(-5px);
+      border-color: var(--member-accent);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.36);
     }
     .member-logo-box {
-      width: 92px;
-      height: 92px;
-      margin: 0 auto 14px;
-      border-radius: 24px;
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 12px;
+      border-radius: 22px;
       overflow: hidden;
-      background: rgba(8, 16, 34, 0.85);
-      border: 1.5px solid var(--member-accent, var(--border));
+      background: rgba(8, 16, 34, 0.88);
+      border: 1.5px solid var(--member-accent);
+      box-shadow: 0 0 24px color-mix(in srgb, var(--member-accent) 28%, transparent);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -340,7 +377,24 @@
     }
     .member-logo-box img { width: 100%; height: 100%; object-fit: cover; }
     .member-card h3 { font-size: 1.15rem; margin-bottom: 4px; }
-    .member-tag { font-size: 0.8rem; color: var(--muted); }
+    .member-tag { font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 12px; }
+    .member-ornament {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(173, 214, 255, 0.18);
+      font-size: 0.73rem;
+      color: #d6e8ff;
+    }
+    .orn-chip {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(173, 214, 255, 0.18);
+    }
 
     /* صفحة العضو الخاصة */
     .back-btn {
@@ -354,24 +408,21 @@
       margin-bottom: 18px;
       backdrop-filter: blur(12px);
     }
-
     .member-header-row {
       display: flex;
       flex-direction: row;
       align-items: center;
       gap: 16px;
-      background: var(--glass);
+      background:
+        radial-gradient(circle at 0% 50%, color-mix(in srgb, var(--member-accent) 18%, transparent), transparent 60%),
+        var(--glass);
       backdrop-filter: blur(16px);
       border: 1px solid var(--border);
       border-radius: 26px;
       padding: 16px;
       margin-bottom: 24px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
     }
-    .member-header-row[dir="ltr"] .member-bio {
-      text-align: right;
-      direction: rtl;
-    }
+    .member-header-row[dir="ltr"] .member-bio { text-align: right; direction: rtl; }
     .profile-logo-square {
       width: 112px;
       height: 112px;
@@ -397,14 +448,9 @@
     }
     .member-bio p strong { color: #9fc2ee; }
 
-    .chars-row {
-      display: grid;
-      gap: 12px;
-      margin-bottom: 28px;
-    }
+    .chars-row { display: grid; gap: 12px; margin-bottom: 28px; }
     .chars-row.cols-3 { grid-template-columns: repeat(3, 1fr); }
     .chars-row.cols-4 { grid-template-columns: repeat(4, 1fr); }
-
     .char-card {
       background: var(--glass);
       backdrop-filter: blur(14px);
@@ -415,10 +461,7 @@
       min-width: 0;
       transition: transform 0.22s, border-color 0.22s;
     }
-    .char-card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(188, 224, 255, 0.65);
-    }
+    .char-card:hover { transform: translateY(-4px); border-color: rgba(188, 224, 255, 0.65); }
     .char-thumb {
       width: 100%;
       aspect-ratio: 3 / 4;
@@ -444,11 +487,7 @@
     }
 
     /* صفحة مقاطع وصور عنهم */
-    .tabs {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
+    .tabs { display: flex; gap: 10px; margin-bottom: 14px; }
     .tab-btn {
       background: var(--glass);
       color: var(--text);
@@ -463,13 +502,7 @@
       color: #081329;
       border-color: transparent;
     }
-
-    .tags-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
+    .tags-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
     .tag-chip {
       background: var(--glass);
       color: var(--muted);
@@ -480,11 +513,7 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .tag-chip.active {
-      color: #081329;
-      background: #dceeff;
-      border-color: #dceeff;
-    }
+    .tag-chip.active { color: #081329; background: #dceeff; border-color: #dceeff; }
 
     .media-note {
       background: rgba(120, 178, 255, 0.1);
@@ -494,8 +523,12 @@
       font-size: 0.84rem;
       color: #cfe4ff;
       margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
-
     .media-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
@@ -507,19 +540,17 @@
       border: 1px solid var(--border);
       border-radius: 24px;
       overflow: hidden;
-      text-decoration: none;
       color: var(--text);
       display: flex;
       flex-direction: column;
       transition: transform 0.22s, border-color 0.22s;
     }
-    .media-card:hover {
-      transform: translateY(-5px);
-      border-color: rgba(188, 224, 255, 0.65);
-    }
+    .media-card:hover { transform: translateY(-5px); border-color: rgba(188, 224, 255, 0.65); }
     .media-cover {
+      position: relative;
       aspect-ratio: 9 / 14;
-      background: rgba(8, 15, 32, 0.9);
+      background:
+        radial-gradient(circle at 50% 35%, rgba(124, 182, 255, 0.16), rgba(8, 15, 32, 0.95));
       display: flex;
       align-items: center;
       justify-content: center;
@@ -527,15 +558,23 @@
       font-size: 0.84rem;
       padding: 12px;
       text-align: center;
+      cursor: pointer;
     }
     .media-cover img { width: 100%; height: 100%; object-fit: cover; }
-    .media-meta {
-      padding: 13px 15px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 0.86rem;
+    .play-pill {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(7, 15, 32, 0.82);
+      border: 1px solid rgba(188, 224, 255, 0.45);
+      color: #eef6ff;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-decoration: none;
     }
+    .media-meta { padding: 13px 15px; display: flex; flex-direction: column; gap: 5px; font-size: 0.86rem; }
     .media-tag { color: #9bc3f5; font-size: 0.78rem; font-weight: 700; }
 
     .fallback-badge {
@@ -551,11 +590,10 @@
       font-size: 0.78rem;
     }
 
-    /* نافذة تكبير الصور */
     .lightbox {
       position: fixed;
       inset: 0;
-      background: rgba(3, 8, 18, 0.85);
+      background: rgba(3, 8, 18, 0.88);
       backdrop-filter: blur(8px);
       z-index: 1500;
       display: none;
@@ -564,14 +602,23 @@
       padding: 20px;
     }
     .lightbox.open { display: flex; }
-    .lightbox img {
-      max-width: 92vw;
-      max-height: 82vh;
-      border-radius: 22px;
+    .lightbox-box {
+      max-width: 520px;
+      width: 100%;
+      background: rgba(12, 24, 48, 0.94);
       border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 16px;
+      text-align: center;
+    }
+    .lightbox-box img {
+      max-width: 100%;
+      max-height: 68vh;
+      border-radius: 16px;
+      display: block;
+      margin: 0 auto 12px;
     }
 
-    /* الفوتر وتوقيع المصمم */
     footer {
       position: relative;
       z-index: 1;
@@ -582,7 +629,8 @@
     }
     footer strong { color: #e2f0ff; }
 
-    @media (max-width: 640px) {
+    @media (max-width: 720px) {
+      .members-grid { grid-template-columns: 1fr; }
       .stats-strip { grid-template-columns: 1fr; }
       .profile-logo-square { width: 88px; height: 88px; }
       .member-bio { font-size: 0.82rem; }
@@ -599,10 +647,26 @@
   </button>
   <div class="backdrop" id="backdrop" onclick="toggleMenu()"></div>
 
+  <!-- قائمة جانبية أنيقة بنصوص مفتوحة -->
   <nav class="sidebar" id="sidebar">
-    <button class="nav-item active" data-view="home" onclick="openView('home')">الرئيسية</button>
-    <button class="nav-item" data-view="accounts" onclick="openView('accounts')">حساباتهم</button>
-    <button class="nav-item" data-view="media" onclick="openView('media')">مقاطع وصور عنهم</button>
+    <div>
+      <div class="sidebar-brand">
+        <strong>Amigo’s</strong>
+        <span>✦ لفل ون • دليل الأعضاء</span>
+      </div>
+      <div class="nav-list">
+        <button class="nav-item active" data-view="home" onclick="openView('home')">
+          <span>الرئيسية</span><span class="nav-dot">✦</span>
+        </button>
+        <button class="nav-item" data-view="accounts" onclick="openView('accounts')">
+          <span>حساباتهم</span><span class="nav-dot">✦</span>
+        </button>
+        <button class="nav-item" data-view="media" onclick="openView('media')">
+          <span>مقاطع وصور عنهم</span><span class="nav-dot">✦</span>
+        </button>
+      </div>
+    </div>
+    <div class="sidebar-footer">صُمم بواسطة <strong>1Yona</strong></div>
   </nav>
 
   <!-- 1. الرئيسية -->
@@ -644,6 +708,11 @@
         </div>
         <h3>Brof</h3>
         <span class="member-tag">Kick • 180k</span>
+        <div class="member-ornament">
+          <span class="orn-chip">لفل ون</span>
+          <span class="orn-chip">3 شخصيات</span>
+          <span class="orn-chip">فتح الملف ↗</span>
+        </div>
       </div>
 
       <div class="member-card" style="--member-accent: var(--accent-muvxn)" onclick="openMember('muvxn')">
@@ -653,6 +722,11 @@
         </div>
         <h3>Muvxn</h3>
         <span class="member-tag">Kick • 150k</span>
+        <div class="member-ornament">
+          <span class="orn-chip">لفل ون</span>
+          <span class="orn-chip">4 شخصيات</span>
+          <span class="orn-chip">فتح الملف ↗</span>
+        </div>
       </div>
 
       <div class="member-card" style="--member-accent: var(--accent-ab2dy)" onclick="openMember('ab2dy')">
@@ -662,6 +736,11 @@
         </div>
         <h3>Ab2dy</h3>
         <span class="member-tag">Kick • 150k</span>
+        <div class="member-ornament">
+          <span class="orn-chip">لفل ون</span>
+          <span class="orn-chip">3 شخصيات</span>
+          <span class="orn-chip">فتح الملف ↗</span>
+        </div>
       </div>
     </div>
   </section>
@@ -697,14 +776,18 @@
     <div class="tags-bar" id="tags-bar"></div>
 
     <div class="media-note">
-      ملاحظة: متصفح الويب لا يسحب هاشتاقات تيك توك تلقائياً بدون سيرفر أو ويدجت خارجي؛ تم توحيد الفلترة هنا (مثل <code>#ابوجيزن</code> و<code>#ابو_جيزن</code>) لتعمل فوراً، ويمكنك إضافة روابط المقاطع الجديدة في مصفوفة <code>VIDEOS</code>.
+      <span>السحب التلقائي لوسوم تيك توك يحتاج ويدجت خارجي أو سيرفر؛ حالياً تقدر تفتح المقطع مباشرة أو تعاين البطاقة.</span>
     </div>
 
     <div class="media-grid" id="media-grid"></div>
   </section>
 
   <div class="lightbox" id="lightbox" onclick="closeLightbox()">
-    <img id="lightbox-img" src="" alt="معاينة" />
+    <div class="lightbox-box" onclick="event.stopPropagation()">
+      <img id="lightbox-img" src="" alt="معاينة" />
+      <p id="lightbox-caption" style="color:#dceaff;font-weight:700;margin-bottom:10px;"></p>
+      <button class="back-btn" style="margin:0;" onclick="closeLightbox()">إغلاق</button>
+    </div>
   </div>
 
   <footer>
@@ -784,15 +867,8 @@
     };
 
     const HASHTAGS = [
-      'الكل',
-      '#مصعب_السلطان',
-      '#موفكسن',
-      '#Muvxn',
-      '#بروف',
-      '#brof2',
-      '#ابوجيزن',
-      '#ابو_جيزن',
-      '#Ab2dy'
+      'الكل', '#مصعب_السلطان', '#موفكسن', '#Muvxn',
+      '#بروف', '#brof2', '#ابوجيزن', '#ابو_جيزن', '#Ab2dy'
     ];
 
     const VIDEOS = [
@@ -809,7 +885,6 @@
 
     let activeTab = 'videos';
     let activeTag = 'الكل';
-
     const normalizeTag = t => t.toLowerCase().replace(/[_\s]/g, '');
 
     function showFallback(img, text) {
@@ -821,14 +896,12 @@
       parent.appendChild(div);
     }
 
-    function openLightbox(src) {
-      const img = document.getElementById('lightbox-img');
-      img.src = src;
+    function openLightbox(src, caption = '') {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox-caption').textContent = caption;
       document.getElementById('lightbox').classList.add('open');
     }
-    function closeLightbox() {
-      document.getElementById('lightbox').classList.remove('open');
-    }
+    function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
 
     function toggleMenu() {
       document.getElementById('sidebar').classList.toggle('open');
@@ -838,9 +911,7 @@
     function openView(name) {
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.getElementById('view-' + name).classList.add('active');
-      document.querySelectorAll('.nav-item').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.view === name);
-      });
+      document.querySelectorAll('.nav-item').forEach(btn => btn.classList.toggle('active', btn.dataset.view === name));
       document.getElementById('sidebar').classList.remove('open');
       document.getElementById('backdrop').classList.remove('show');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -860,32 +931,25 @@
     function openMember(key) {
       const m = MEMBERS[key];
       if (!m) return;
-
       document.getElementById('member-header-row').style.setProperty('--member-accent', m.accent);
-      const logoBox = document.getElementById('member-logo-box');
-      logoBox.innerHTML = `<img src="${m.logo}" alt="${m.name}" onerror="showFallback(this, '${m.fallback}')" />`;
-
+      document.getElementById('member-logo-box').innerHTML =
+        `<img src="${m.logo}" alt="${m.name}" onerror="showFallback(this, '${m.fallback}')" />`;
       document.getElementById('member-bio-box').innerHTML = `
         <p><strong>اسم:</strong> ${m.name}</p>
         <p><strong>كلان:</strong> ${m.clan}</p>
         <p><strong>شخصياتهم:</strong> ${m.charactersText}</p>
         <p><strong>عدد المشتركين بحساب كيك:</strong> ${m.kickSubs}</p>
       `;
-
       const charsRow = document.getElementById('member-chars-row');
       charsRow.className = `chars-row cols-${m.characters.length}`;
       charsRow.innerHTML = m.characters.map(c => `
         <div class="char-card">
-          <div class="char-thumb" ${c.image ? `onclick="openLightbox('${c.image}')"` : ''}>
-            ${c.image
-              ? `<img src="${c.image}" alt="${c.name}" onerror="showFallback(this, '${c.name}')" />`
-              : `<span>?</span>`
-            }
+          <div class="char-thumb" ${c.image ? `onclick="openLightbox('${c.image}', '${c.name}')"` : ''}>
+            ${c.image ? `<img src="${c.image}" alt="${c.name}" onerror="showFallback(this, '${c.name}')" />` : `<span>?</span>`}
           </div>
           <div class="char-name">${c.name}</div>
         </div>
       `).join('');
-
       renderMarquee('member-marquee', m.links);
       openView('member');
     }
@@ -898,8 +962,7 @@
     }
 
     function renderTags() {
-      const bar = document.getElementById('tags-bar');
-      bar.innerHTML = HASHTAGS.map(tag => `
+      document.getElementById('tags-bar').innerHTML = HASHTAGS.map(tag => `
         <button class="tag-chip ${tag === activeTag ? 'active' : ''}" onclick="selectTag('${tag}')">${tag}</button>
       `).join('');
     }
@@ -924,19 +987,19 @@
       }
 
       grid.innerHTML = filtered.map(item => `
-        <a class="media-card" href="${item.url || 'javascript:void(0)'}" ${item.url ? 'target="_blank" rel="noopener noreferrer"' : `onclick="openLightbox('${item.img}')"`}>
-          <div class="media-cover">
+        <div class="media-card">
+          <div class="media-cover" onclick="openLightbox('${item.img}', '${item.title}')">
             <img src="${item.img}" alt="${item.title}" onerror="showFallback(this, '${item.img}')" />
+            ${item.url ? `<a class="play-pill" href="${item.url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">▶ تيك توك</a>` : ''}
           </div>
           <div class="media-meta">
             <strong>${item.title}</strong>
             <span class="media-tag">${item.tags.join(' ')} • ${item.author}</span>
           </div>
-        </a>
+        </div>
       `).join('');
     }
 
-    // نجوم خفيفة متحركة في الخلفية
     const canvas = document.getElementById('starfield');
     const ctx = canvas.getContext('2d');
     let stars = [];
