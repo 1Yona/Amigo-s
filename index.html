@@ -3,16 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Amigo’s — موقع تجريبي</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <title>Amigo’s — تصميم 1Yona</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-main: #131F36;
-      --bg-card: #1D2E4D;
-      --bg-soft: #24395E;
-      --border-color: #4A6583;
-      --text-main: #F4F5F0;
-      --text-muted: #A0B0C4;
+      --bg-deep: #070d1d;
+      --bg-mid: #10203e;
+      --glass: rgba(16, 30, 58, 0.72);
+      --glass-strong: rgba(21, 39, 75, 0.88);
+      --border: rgba(155, 195, 255, 0.22);
+      --text: #f4f7fc;
+      --muted: #a6bbd6;
+      --accent-brof: #38bdf8;
+      --accent-muvxn: #4f6ef7;
+      --accent-ab2dy: #76e056;
     }
 
     * {
@@ -23,13 +27,38 @@
     }
 
     body {
-      background: var(--bg-main);
-      color: var(--text-main);
       min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse 85% 60% at 82% 8%, rgba(92, 156, 255, 0.34), transparent 62%),
+        radial-gradient(ellipse 65% 55% at 15% 88%, rgba(41, 86, 178, 0.28), transparent 65%),
+        linear-gradient(160deg, #050914 0%, #0d1a35 48%, #15284d 100%);
       overflow-x: hidden;
+      position: relative;
     }
 
-    /* زر القائمة (ثلاث خطوط فوق يمين) */
+    /* أشعة ضوء سينمائية مستوحاة من الصورة */
+    .light-beams {
+      position: fixed;
+      inset: -15%;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        linear-gradient(125deg, transparent 34%, rgba(160, 206, 255, 0.08) 44%, rgba(214, 236, 255, 0.16) 49%, transparent 58%),
+        linear-gradient(118deg, transparent 52%, rgba(90, 155, 255, 0.09) 60%, transparent 70%);
+      filter: blur(18px);
+    }
+
+    #starfield {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* زر القائمة */
     .menu-btn {
       position: fixed;
       top: 18px;
@@ -37,27 +66,30 @@
       z-index: 1200;
       width: 48px;
       height: 48px;
-      border-radius: 12px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      background: var(--glass-strong);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       gap: 5px;
       cursor: pointer;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
     .menu-btn span {
       width: 22px;
-      height: 2.5px;
-      background: var(--text-main);
-      border-radius: 3px;
+      height: 2.2px;
+      background: var(--text);
+      border-radius: 99px;
     }
 
     .backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(3, 7, 16, 0.65);
+      backdrop-filter: blur(4px);
       z-index: 1050;
       display: none;
     }
@@ -67,14 +99,15 @@
     .sidebar {
       position: fixed;
       top: 0;
-      right: -290px;
-      width: 280px;
+      right: -300px;
+      width: 285px;
       height: 100%;
-      background: var(--bg-card);
-      border-left: 1px solid var(--border-color);
-      padding: 86px 20px 24px;
+      background: rgba(11, 21, 43, 0.95);
+      backdrop-filter: blur(18px);
+      border-left: 1px solid var(--border);
+      padding: 88px 20px 24px;
       z-index: 1100;
-      transition: right 0.3s ease;
+      transition: right 0.32s cubic-bezier(0.22, 1, 0.36, 1);
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -82,83 +115,139 @@
     .sidebar.open { right: 0; }
 
     .nav-item {
-      background: var(--bg-main);
-      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
       border: 1px solid transparent;
-      border-radius: 12px;
-      padding: 14px 16px;
+      border-radius: 16px;
+      padding: 14px 18px;
       text-align: right;
       font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
-      transition: 0.2s;
+      transition: 0.22s;
     }
     .nav-item:hover, .nav-item.active {
-      border-color: var(--text-main);
-      background: var(--bg-soft);
+      border-color: rgba(173, 214, 255, 0.55);
+      background: linear-gradient(90deg, rgba(108, 168, 255, 0.22), rgba(255, 255, 255, 0.04));
     }
 
     /* الصفحات */
     .view {
       display: none;
-      min-height: 100vh;
-      padding: 88px 16px 40px;
+      position: relative;
+      z-index: 1;
+      min-height: calc(100vh - 76px);
+      padding: 86px 16px 36px;
       max-width: 1040px;
       margin: 0 auto;
+      animation: fadeUp 0.35s ease;
     }
     .view.active { display: block; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     /* الصفحة الرئيسية */
     .hero {
       text-align: center;
-      margin-top: 12px;
-      margin-bottom: 44px;
+      margin-bottom: 34px;
+    }
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(130, 188, 255, 0.12);
+      border: 1px solid rgba(164, 209, 255, 0.28);
+      color: #cfe4ff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 18px;
     }
     .main-logo-wrap {
-      width: 152px;
-      height: 152px;
+      width: 162px;
+      height: 162px;
       margin: 0 auto 18px;
-      border-radius: 50%;
-      padding: 6px;
-      background: linear-gradient(135deg, var(--text-main), var(--border-color));
-      position: relative;
+      border-radius: 999px;
+      padding: 5px;
+      background: linear-gradient(135deg, #d8ecff, #3b6fd8 55%, #0c1933);
+      box-shadow: 0 0 48px rgba(104, 170, 255, 0.35);
       overflow: hidden;
     }
     .main-logo-wrap img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      border-radius: 50%;
-      background: var(--bg-card);
+      border-radius: 999px;
+      background: var(--bg-mid);
     }
     .hero h1 {
-      font-size: 2.5rem;
-      font-weight: 800;
-      margin-bottom: 10px;
+      font-size: clamp(2.2rem, 5vw, 3.2rem);
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      background: linear-gradient(180deg, #ffffff 0%, #bdd8ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+    .hero-quote {
+      font-size: 0.92rem;
+      color: #9ec0ea;
+      margin-bottom: 16px;
+      font-style: italic;
     }
     .disclaimer {
-      max-width: 620px;
-      margin: 0 auto;
-      color: var(--text-muted);
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 14px;
-      padding: 14px 18px;
-      font-size: 0.95rem;
-      line-height: 1.7;
+      max-width: 660px;
+      margin: 0 auto 24px;
+      color: var(--muted);
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 15px 20px;
+      font-size: 0.93rem;
+      line-height: 1.75;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 720px;
+      margin: 0 auto 28px;
+    }
+    .stat-pill {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 12px;
+      text-align: center;
+    }
+    .stat-pill strong {
+      display: block;
+      font-size: 1.15rem;
+      color: #e8f2ff;
+    }
+    .stat-pill span {
+      font-size: 0.8rem;
+      color: var(--muted);
     }
 
     /* شريط متحرك أفقي */
     .marquee-wrap {
       overflow: hidden;
       width: 100%;
-      margin-top: 18px;
+      margin-top: 12px;
+      mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
     }
     .marquee-track {
       display: flex;
       gap: 14px;
       width: max-content;
-      animation: marqueeMove 26s linear infinite;
+      animation: marqueeMove 28s linear infinite;
     }
     .marquee-track:hover { animation-play-state: paused; }
     @keyframes marqueeMove {
@@ -166,168 +255,188 @@
       100% { transform: translateX(50%); }
     }
     .link-pill {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      color: var(--text-main);
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      color: var(--text);
       text-decoration: none;
-      border-radius: 14px;
-      padding: 12px 18px;
-      min-width: 165px;
+      border-radius: 999px;
+      padding: 11px 22px;
+      min-width: 175px;
       display: flex;
       flex-direction: column;
-      gap: 3px;
-      transition: transform 0.2s, border-color 0.2s;
+      gap: 2px;
+      transition: transform 0.22s, border-color 0.22s, box-shadow 0.22s;
     }
     .link-pill:hover {
       transform: translateY(-3px);
-      border-color: var(--text-main);
+      border-color: rgba(188, 224, 255, 0.7);
+      box-shadow: 0 10px 26px rgba(72, 136, 235, 0.25);
     }
-    .link-pill strong { font-size: 0.98rem; }
-    .link-pill span { font-size: 0.78rem; color: var(--text-muted); }
+    .link-pill strong { font-size: 0.94rem; }
+    .link-pill span { font-size: 0.75rem; color: var(--muted); }
+
+    /* عناوين الأقسام */
+    .page-title {
+      font-size: 1.75rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+    .page-sub {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 22px;
+    }
+    .section-label {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: #dceaff;
+    }
 
     /* صفحة حساباتهم */
-    .page-title {
-      font-size: 1.65rem;
-      font-weight: 800;
-      margin-bottom: 20px;
-    }
     .members-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
+      gap: 16px;
     }
     .member-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 18px;
-      padding: 18px 12px;
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 22px 14px;
       text-align: center;
       cursor: pointer;
-      transition: transform 0.2s, border-color 0.2s;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+    }
+    .member-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      background: var(--member-accent, #7cb4ff);
+      opacity: 0.9;
     }
     .member-card:hover {
-      transform: translateY(-4px);
-      border-color: var(--text-main);
+      transform: translateY(-6px);
+      border-color: var(--member-accent, #b5d6ff);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.35);
     }
     .member-logo-box {
-      width: 84px;
-      height: 84px;
-      margin: 0 auto 12px;
-      border-radius: 16px;
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 14px;
+      border-radius: 24px;
       overflow: hidden;
-      background: var(--bg-main);
-      border: 1px solid var(--border-color);
+      background: rgba(8, 16, 34, 0.85);
+      border: 1.5px solid var(--member-accent, var(--border));
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 800;
     }
-    .member-logo-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .member-logo-box img { width: 100%; height: 100%; object-fit: cover; }
+    .member-card h3 { font-size: 1.15rem; margin-bottom: 4px; }
+    .member-tag { font-size: 0.8rem; color: var(--muted); }
 
     /* صفحة العضو الخاصة */
     .back-btn {
-      background: var(--bg-card);
-      color: var(--text-main);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 8px 14px;
+      background: var(--glass);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 18px;
       font-weight: 700;
       cursor: pointer;
       margin-bottom: 18px;
+      backdrop-filter: blur(12px);
     }
 
-    /* صف أفقي ثابت حتى في الجوال: الشعار أقصى اليسار والتعريف بجانبه */
     .member-header-row {
       display: flex;
       flex-direction: row;
       align-items: center;
-      gap: 14px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 18px;
-      padding: 14px;
-      margin-bottom: 22px;
+      gap: 16px;
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
     }
     .member-header-row[dir="ltr"] .member-bio {
       text-align: right;
       direction: rtl;
     }
     .profile-logo-square {
-      width: 108px;
-      height: 108px;
+      width: 112px;
+      height: 112px;
       flex-shrink: 0;
-      border-radius: 16px;
+      border-radius: 22px;
       overflow: hidden;
-      background: var(--bg-main);
-      border: 1px solid var(--border-color);
+      background: rgba(8, 16, 34, 0.88);
+      border: 1.5px solid var(--member-accent, var(--border));
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 1.4rem;
       font-weight: 800;
     }
-    .profile-logo-square img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .profile-logo-square img { width: 100%; height: 100%; object-fit: cover; }
     .member-bio {
       flex: 1;
       min-width: 0;
       display: flex;
       flex-direction: column;
       gap: 6px;
-      font-size: 0.92rem;
+      font-size: 0.93rem;
     }
-    .member-bio p strong { color: var(--text-muted); }
+    .member-bio p strong { color: #9fc2ee; }
 
-    .section-label {
-      font-size: 1.1rem;
-      font-weight: 700;
-      margin-bottom: 12px;
-    }
-
-    /* الشخصيات في صف أفقي واحد */
     .chars-row {
       display: grid;
-      gap: 10px;
+      gap: 12px;
       margin-bottom: 28px;
     }
     .chars-row.cols-3 { grid-template-columns: repeat(3, 1fr); }
     .chars-row.cols-4 { grid-template-columns: repeat(4, 1fr); }
 
     .char-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 14px;
-      padding: 10px 8px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 10px;
       text-align: center;
       min-width: 0;
+      transition: transform 0.22s, border-color 0.22s;
+    }
+    .char-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(188, 224, 255, 0.65);
     }
     .char-thumb {
       width: 100%;
       aspect-ratio: 3 / 4;
-      border-radius: 10px;
+      border-radius: 16px;
       overflow: hidden;
-      background: var(--bg-main);
+      background: radial-gradient(circle at top, rgba(114, 174, 255, 0.16), rgba(8, 15, 31, 0.92));
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 2rem;
-      font-weight: 800;
-      margin-bottom: 8px;
+      font-size: 2.3rem;
+      font-weight: 900;
+      color: #d9ecff;
+      margin-bottom: 9px;
+      cursor: pointer;
     }
-    .char-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .char-thumb img { width: 100%; height: 100%; object-fit: cover; }
     .char-name {
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
@@ -341,79 +450,93 @@
       margin-bottom: 14px;
     }
     .tab-btn {
-      background: var(--bg-card);
-      color: var(--text-main);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 10px 18px;
-      font-weight: 700;
+      background: var(--glass);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 22px;
+      font-weight: 800;
       cursor: pointer;
     }
     .tab-btn.active {
-      background: var(--text-main);
-      color: var(--bg-main);
+      background: linear-gradient(135deg, #d7ecff, #69a7ff);
+      color: #081329;
+      border-color: transparent;
     }
 
     .tags-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
     .tag-chip {
-      background: var(--bg-card);
-      color: var(--text-muted);
-      border: 1px solid var(--border-color);
+      background: var(--glass);
+      color: var(--muted);
+      border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 6px 12px;
+      padding: 6px 14px;
       font-size: 0.82rem;
+      font-weight: 700;
       cursor: pointer;
     }
     .tag-chip.active {
-      color: var(--text-main);
-      border-color: var(--text-main);
-      background: var(--bg-soft);
+      color: #081329;
+      background: #dceeff;
+      border-color: #dceeff;
+    }
+
+    .media-note {
+      background: rgba(120, 178, 255, 0.1);
+      border: 1px dashed rgba(173, 214, 255, 0.4);
+      border-radius: 18px;
+      padding: 12px 16px;
+      font-size: 0.84rem;
+      color: #cfe4ff;
+      margin-bottom: 18px;
     }
 
     .media-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 16px;
     }
     .media-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
       overflow: hidden;
       text-decoration: none;
-      color: var(--text-main);
+      color: var(--text);
       display: flex;
       flex-direction: column;
+      transition: transform 0.22s, border-color 0.22s;
+    }
+    .media-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(188, 224, 255, 0.65);
     }
     .media-cover {
       aspect-ratio: 9 / 14;
-      background: var(--bg-main);
+      background: rgba(8, 15, 32, 0.9);
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--text-muted);
-      font-size: 0.85rem;
-      padding: 10px;
+      color: var(--muted);
+      font-size: 0.84rem;
+      padding: 12px;
       text-align: center;
     }
-    .media-cover img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .media-cover img { width: 100%; height: 100%; object-fit: cover; }
     .media-meta {
-      padding: 12px;
+      padding: 13px 15px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      font-size: 0.85rem;
+      gap: 5px;
+      font-size: 0.86rem;
     }
-    .media-tag { color: var(--text-muted); font-size: 0.78rem; }
+    .media-tag { color: #9bc3f5; font-size: 0.78rem; font-weight: 700; }
 
     .fallback-badge {
       width: 100%;
@@ -421,14 +544,46 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--text-main);
+      color: #dceeff;
       font-weight: 800;
-      padding: 6px;
+      padding: 8px;
       text-align: center;
       font-size: 0.78rem;
     }
 
-    @media (max-width: 600px) {
+    /* نافذة تكبير الصور */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 8, 18, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 1500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 92vw;
+      max-height: 82vh;
+      border-radius: 22px;
+      border: 1px solid var(--border);
+    }
+
+    /* الفوتر وتوقيع المصمم */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 20px 16px 30px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    footer strong { color: #e2f0ff; }
+
+    @media (max-width: 640px) {
+      .stats-strip { grid-template-columns: 1fr; }
       .profile-logo-square { width: 88px; height: 88px; }
       .member-bio { font-size: 0.82rem; }
       .char-name { font-size: 0.74rem; }
@@ -436,32 +591,39 @@
   </style>
 </head>
 <body>
+  <div class="light-beams"></div>
+  <canvas id="starfield"></canvas>
 
-  <!-- زر القائمة (ثلاث خطوط فوق يمين) -->
   <button class="menu-btn" onclick="toggleMenu()" aria-label="القائمة">
     <span></span><span></span><span></span>
   </button>
-
   <div class="backdrop" id="backdrop" onclick="toggleMenu()"></div>
 
-  <!-- القائمة الجانبية (3 خيارات فقط) -->
   <nav class="sidebar" id="sidebar">
     <button class="nav-item active" data-view="home" onclick="openView('home')">الرئيسية</button>
     <button class="nav-item" data-view="accounts" onclick="openView('accounts')">حساباتهم</button>
     <button class="nav-item" data-view="media" onclick="openView('media')">مقاطع وصور عنهم</button>
   </nav>
 
-  <!-- 1. الصفحة الرئيسية -->
+  <!-- 1. الرئيسية -->
   <section class="view active" id="view-home">
     <div class="hero">
+      <div class="kicker">✦ Amigo’s Showcase</div>
       <div class="main-logo-wrap">
         <!-- استبدلي شعار_اميقوز.png برابط شعار أميقوز بعد رفعه -->
         <img src="شعار_اميقوز.png" alt="شعار Amigo’s" onerror="showFallback(this, 'Amigo’s')" />
       </div>
       <h1>Amigo’s</h1>
+      <p class="hero-quote">Keep glowing through the night — مصمم الموقع: 1Yona</p>
       <p class="disclaimer">
         هذا الموقع مخصص لحسابات وتعريف لأعضاء سيرفر Amgio’s وتم صنعه من شخص ولا يمت بأي صلة لأعضاء السيرفر [تجريبي]
       </p>
+
+      <div class="stats-strip">
+        <div class="stat-pill"><strong>3 أعضاء</strong><span>Brof • Muvxn • Ab2dy</span></div>
+        <div class="stat-pill"><strong>لفل ون</strong><span>الكلان الرسمي</span></div>
+        <div class="stat-pill"><strong>480k</strong><span>مجموع مشتركين كيك</span></div>
+      </div>
     </div>
 
     <h2 class="section-label">روابط سريعة</h2>
@@ -470,42 +632,45 @@
     </div>
   </section>
 
-  <!-- 2. صفحة حساباتهم -->
+  <!-- 2. حساباتهم -->
   <section class="view" id="view-accounts">
     <h1 class="page-title">حساباتهم</h1>
+    <p class="page-sub">اضغط على أي عضو لفتح صفحته الخاصة وحساباته وشخصياته.</p>
     <div class="members-grid">
-      <div class="member-card" onclick="openMember('brof')">
+      <div class="member-card" style="--member-accent: var(--accent-brof)" onclick="openMember('brof')">
         <div class="member-logo-box">
           <!-- استبدلي شعار_بروف.png برابط شعار بروف -->
           <img src="شعار_بروف.png" alt="شعار بروف" onerror="showFallback(this, 'B')" />
         </div>
         <h3>Brof</h3>
+        <span class="member-tag">Kick • 180k</span>
       </div>
 
-      <div class="member-card" onclick="openMember('muvxn')">
+      <div class="member-card" style="--member-accent: var(--accent-muvxn)" onclick="openMember('muvxn')">
         <div class="member-logo-box">
           <!-- استبدلي شعار_مصعب.png برابط شعار موفكسن -->
           <img src="شعار_مصعب.png" alt="شعار Muvxn" onerror="showFallback(this, 'M')" />
         </div>
         <h3>Muvxn</h3>
+        <span class="member-tag">Kick • 150k</span>
       </div>
 
-      <div class="member-card" onclick="openMember('ab2dy')">
+      <div class="member-card" style="--member-accent: var(--accent-ab2dy)" onclick="openMember('ab2dy')">
         <div class="member-logo-box">
           <!-- استبدلي شعار_عبادي.png برابط شعار عبادي -->
           <img src="شعار_عبادي.png" alt="شعار Ab2dy" onerror="showFallback(this, 'A3')" />
         </div>
         <h3>Ab2dy</h3>
+        <span class="member-tag">Kick • 150k</span>
       </div>
     </div>
   </section>
 
-  <!-- 3. صفحة العضو الخاصة (مخفية ولا تُفتح إلا بالضغط على العضو) -->
+  <!-- 3. صفحة العضو الخاصة -->
   <section class="view" id="view-member">
     <button class="back-btn" onclick="openView('accounts')">← رجوع إلى حساباتهم</button>
 
-    <!-- صف أفقي ثابت: الشعار أقصى اليسار والتعريف بجانبه -->
-    <div class="member-header-row" dir="ltr">
+    <div class="member-header-row" id="member-header-row" dir="ltr">
       <div class="profile-logo-square" id="member-logo-box"></div>
       <div class="member-bio" id="member-bio-box"></div>
     </div>
@@ -519,9 +684,10 @@
     </div>
   </section>
 
-  <!-- 4. صفحة مقاطع وصور عنهم -->
+  <!-- 4. مقاطع وصور عنهم -->
   <section class="view" id="view-media">
     <h1 class="page-title">مقاطع وصور عنهم</h1>
+    <p class="page-sub">فلترة سريعة حسب الهاشتاق بين المقاطع والصور.</p>
 
     <div class="tabs">
       <button class="tab-btn active" id="tab-videos" onclick="switchTab('videos')">مقاطع لهم</button>
@@ -529,17 +695,31 @@
     </div>
 
     <div class="tags-bar" id="tags-bar"></div>
+
+    <div class="media-note">
+      ملاحظة: متصفح الويب لا يسحب هاشتاقات تيك توك تلقائياً بدون سيرفر أو ويدجت خارجي؛ تم توحيد الفلترة هنا (مثل <code>#ابوجيزن</code> و<code>#ابو_جيزن</code>) لتعمل فوراً، ويمكنك إضافة روابط المقاطع الجديدة في مصفوفة <code>VIDEOS</code>.
+    </div>
+
     <div class="media-grid" id="media-grid"></div>
   </section>
+
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <img id="lightbox-img" src="" alt="معاينة" />
+  </div>
+
+  <footer>
+    تم التصميم بواسطة <strong>1Yona</strong> • موقع تجريبي لـ Amigo’s
+  </footer>
 
   <script>
     const MEMBERS = {
       brof: {
+        accent: '#38bdf8',
         name: 'بروف (Brof)',
         clan: 'لفل ون',
         charactersText: 'نواف، بروف، حيدر جعفر',
         kickSubs: '180k',
-        logo: 'شعار_بروف.png', // استبدليها برابط شعار بروف
+        logo: 'شعار_بروف.png',
         fallback: 'B',
         characters: [
           { name: 'نواف', image: null },
@@ -557,11 +737,12 @@
         ]
       },
       muvxn: {
+        accent: '#4f6ef7',
         name: 'مصعب (Muvxn)',
         clan: 'لفل ون',
         charactersText: 'مصعب السلطان، نورمن، راشد الماجد، حسنين البرطمي',
         kickSubs: '150k',
-        logo: 'شعار_مصعب.png', // استبدليها برابط شعار موفكسن
+        logo: 'شعار_مصعب.png',
         fallback: 'M',
         characters: [
           { name: 'مصعب السلطان', image: 'صورة_مصعب_السلطان.png' },
@@ -580,11 +761,12 @@
         ]
       },
       ab2dy: {
+        accent: '#76e056',
         name: 'عبادي (Ab2dy)',
         clan: 'لفل ون',
         charactersText: 'أبو جيزن، رابح صقر، عبدالله عبدالعزيز',
         kickSubs: '150k',
-        logo: 'شعار_عبادي.png', // استبدليها برابط شعار عبادي
+        logo: 'شعار_عبادي.png',
         fallback: 'A3',
         characters: [
           { name: 'أبو جيزن', image: 'صورة_ابو_جيزن.png' },
@@ -613,21 +795,22 @@
       '#Ab2dy'
     ];
 
-    // أضيفي أو عدلي المقاطع هنا (أو اربطي ويدجت خارجي لسحب تيك توك)
     const VIDEOS = [
-      { title: 'مقطع لمصعب السلطان', tag: '#مصعب_السلطان', author: 'Muvxn', img: 'مقطع_1.png', url: 'https://www.tiktok.com/@l4u' },
-      { title: 'لقطات بروف', tag: '#بروف', author: 'Brof', img: 'مقطع_2.png', url: 'https://www.tiktok.com/@b80' },
-      { title: 'مقطع أبو جيزن', tag: '#ابوجيزن', author: 'Ab2dy', img: 'مقطع_3.png', url: 'https://www.tiktok.com/@s2c' }
+      { title: 'مقطع لمصعب السلطان', tags: ['#مصعب_السلطان', '#موفكسن', '#Muvxn'], author: 'Muvxn', img: 'مقطع_1.png', url: 'https://www.tiktok.com/@l4u' },
+      { title: 'لقطات بروف', tags: ['#بروف', '#brof2'], author: 'Brof', img: 'مقطع_2.png', url: 'https://www.tiktok.com/@b80' },
+      { title: 'مقطع أبو جيزن', tags: ['#ابوجيزن', '#ابو_جيزن', '#Ab2dy'], author: 'Ab2dy', img: 'مقطع_3.png', url: 'https://www.tiktok.com/@s2c' }
     ];
 
     const PHOTOS = [
-      { title: 'صورة 1', tag: '#Muvxn', author: 'Amigo’s', img: 'صورة_معرض_1.png' },
-      { title: 'صورة 2', tag: '#brof2', author: 'Amigo’s', img: 'صورة_معرض_2.png' },
-      { title: 'صورة 3', tag: '#Ab2dy', author: 'Amigo’s', img: 'صورة_معرض_3.png' }
+      { title: 'صورة 1', tags: ['#Muvxn', '#موفكسن'], author: '1Yona', img: 'صورة_معرض_1.png' },
+      { title: 'صورة 2', tags: ['#brof2', '#بروف'], author: '1Yona', img: 'صورة_معرض_2.png' },
+      { title: 'صورة 3', tags: ['#Ab2dy', '#ابوجيزن'], author: '1Yona', img: 'صورة_معرض_3.png' }
     ];
 
     let activeTab = 'videos';
     let activeTag = 'الكل';
+
+    const normalizeTag = t => t.toLowerCase().replace(/[_\s]/g, '');
 
     function showFallback(img, text) {
       const parent = img.parentElement;
@@ -636,6 +819,15 @@
       div.className = 'fallback-badge';
       div.textContent = text;
       parent.appendChild(div);
+    }
+
+    function openLightbox(src) {
+      const img = document.getElementById('lightbox-img');
+      img.src = src;
+      document.getElementById('lightbox').classList.add('open');
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
     }
 
     function toggleMenu() {
@@ -669,6 +861,7 @@
       const m = MEMBERS[key];
       if (!m) return;
 
+      document.getElementById('member-header-row').style.setProperty('--member-accent', m.accent);
       const logoBox = document.getElementById('member-logo-box');
       logoBox.innerHTML = `<img src="${m.logo}" alt="${m.name}" onerror="showFallback(this, '${m.fallback}')" />`;
 
@@ -683,7 +876,7 @@
       charsRow.className = `chars-row cols-${m.characters.length}`;
       charsRow.innerHTML = m.characters.map(c => `
         <div class="char-card">
-          <div class="char-thumb">
+          <div class="char-thumb" ${c.image ? `onclick="openLightbox('${c.image}')"` : ''}>
             ${c.image
               ? `<img src="${c.image}" alt="${c.name}" onerror="showFallback(this, '${c.name}')" />`
               : `<span>?</span>`
@@ -719,26 +912,60 @@
 
     function renderMedia() {
       const source = activeTab === 'videos' ? VIDEOS : PHOTOS;
-      const filtered = activeTag === 'الكل' ? source : source.filter(item => item.tag === activeTag);
-      const grid = document.getElementById('media-grid');
+      const targetNorm = normalizeTag(activeTag);
+      const filtered = activeTag === 'الكل'
+        ? source
+        : source.filter(item => item.tags.some(t => normalizeTag(t) === targetNorm));
 
+      const grid = document.getElementById('media-grid');
       if (!filtered.length) {
         grid.innerHTML = `<p class="disclaimer">لا توجد عناصر تحت ${activeTag} حالياً.</p>`;
         return;
       }
 
       grid.innerHTML = filtered.map(item => `
-        <a class="media-card" href="${item.url || '#'}" target="_blank" rel="noopener noreferrer">
+        <a class="media-card" href="${item.url || 'javascript:void(0)'}" ${item.url ? 'target="_blank" rel="noopener noreferrer"' : `onclick="openLightbox('${item.img}')"`}>
           <div class="media-cover">
             <img src="${item.img}" alt="${item.title}" onerror="showFallback(this, '${item.img}')" />
           </div>
           <div class="media-meta">
             <strong>${item.title}</strong>
-            <span class="media-tag">${item.tag} • ${item.author}</span>
+            <span class="media-tag">${item.tags.join(' ')} • ${item.author}</span>
           </div>
         </a>
       `).join('');
     }
+
+    // نجوم خفيفة متحركة في الخلفية
+    const canvas = document.getElementById('starfield');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    function resizeStars() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      stars = Array.from({ length: 65 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.6 + 0.4,
+        a: Math.random() * 0.7 + 0.2,
+        s: Math.random() * 0.35 + 0.08
+      }));
+    }
+    function drawStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const st of stars) {
+        st.y -= st.s;
+        if (st.y < 0) { st.y = canvas.height; st.x = Math.random() * canvas.width; }
+        ctx.fillStyle = `rgba(214, 236, 255, ${st.a})`;
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(drawStars);
+    }
+    window.addEventListener('resize', resizeStars);
+    resizeStars();
+    drawStars();
 
     renderMarquee('home-marquee', [
       { title: 'Brof Kick', sub: '180k', url: 'https://kick.com/brof2' },
