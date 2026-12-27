@@ -7,9 +7,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --glass: rgba(15, 29, 58, 0.72);
-      --glass-strong: rgba(20, 38, 74, 0.9);
-      --border: rgba(162, 204, 255, 0.24);
+      --glass: rgba(15, 29, 58, 0.74);
+      --glass-strong: rgba(20, 38, 74, 0.92);
+      --border: rgba(162, 204, 255, 0.25);
       --text: #f4f7fc;
       --muted: #a6bbd6;
       --accent-brof: #38bdf8;
@@ -55,7 +55,6 @@
       z-index: 0;
     }
 
-    /* زر القائمة */
     .menu-btn {
       position: fixed;
       top: 18px;
@@ -92,7 +91,7 @@
     }
     .backdrop.show { display: block; }
 
-    /* قائمة جانبية فخمة بنصوص مفتوحة بدون صناديق */
+    /* قائمة جانبية فخمة بنصوص مفتوحة */
     .sidebar {
       position: fixed;
       top: 0;
@@ -121,7 +120,6 @@
     .sidebar-brand strong {
       display: block;
       font-size: 1.35rem;
-      letter-spacing: 0.4px;
       color: #eef6ff;
     }
     .sidebar-brand span {
@@ -129,12 +127,7 @@
       color: var(--muted);
     }
 
-    .nav-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
+    .nav-list { display: flex; flex-direction: column; gap: 6px; }
     .nav-item {
       position: relative;
       background: transparent;
@@ -160,19 +153,12 @@
       background: linear-gradient(90deg, #9ed0ff, transparent);
       transition: width 0.28s ease;
     }
-    .nav-item:hover,
-    .nav-item.active {
+    .nav-item:hover, .nav-item.active {
       color: #ffffff;
       transform: translateX(-4px);
     }
-    .nav-item:hover::after,
-    .nav-item.active::after {
-      width: 78%;
-    }
-    .nav-dot {
-      font-size: 0.75rem;
-      opacity: 0.65;
-    }
+    .nav-item:hover::after, .nav-item.active::after { width: 78%; }
+    .nav-dot { font-size: 0.75rem; opacity: 0.65; }
 
     .sidebar-footer {
       border-top: 1px solid rgba(173, 214, 255, 0.14);
@@ -188,12 +174,15 @@
       position: relative;
       z-index: 1;
       min-height: calc(100vh - 76px);
-      padding: 86px 16px 36px;
-      max-width: 1040px;
+      padding: 86px 18px 40px;
+      max-width: 1080px;
       margin: 0 auto;
       animation: fadeUp 0.35s ease;
     }
     .view.active { display: block; }
+    /* صفحة حساباتهم تأخذ عرض الصفحة بالكامل */
+    #view-accounts { max-width: 1380px; }
+
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
@@ -316,24 +305,29 @@
     .link-pill strong { font-size: 0.94rem; }
     .link-pill span { font-size: 0.75rem; color: var(--muted); }
 
-    .page-title { font-size: 1.75rem; font-weight: 900; margin-bottom: 6px; }
-    .page-sub { color: var(--muted); font-size: 0.92rem; margin-bottom: 20px; }
+    .page-title { font-size: 1.9rem; font-weight: 900; margin-bottom: 6px; }
+    .page-sub { color: var(--muted); font-size: 0.96rem; margin-bottom: 24px; }
     .section-label { font-size: 1.08rem; font-weight: 800; margin-bottom: 12px; color: #dceaff; }
 
-    /* صفحة حساباتهم — مزينة ومتماسكة بدون فراغ ممل */
+    /* صفحة حساباتهم — مربعات كبيرة بعرض الصفحة مع شعار أكبر وتعريف كامل */
     .members-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 15px;
+      gap: 22px;
+      width: 100%;
     }
     .member-card {
       background:
-        radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--member-accent) 22%, transparent), transparent 68%),
+        radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--member-accent) 24%, transparent), transparent 64%),
         var(--glass);
-      backdrop-filter: blur(16px);
+      backdrop-filter: blur(18px);
       border: 1px solid var(--border);
-      border-radius: 26px;
-      padding: 20px 14px 16px;
+      border-radius: 30px;
+      padding: 28px 22px 22px;
+      min-height: 410px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       text-align: center;
       cursor: pointer;
       position: relative;
@@ -344,56 +338,79 @@
       content: "";
       position: absolute;
       inset: 0 0 auto 0;
-      height: 3.5px;
+      height: 4px;
       background: linear-gradient(90deg, transparent, var(--member-accent), transparent);
     }
     .member-card::after {
       content: "✦";
       position: absolute;
-      top: 10px;
-      left: 14px;
-      font-size: 0.75rem;
+      top: 14px;
+      left: 18px;
+      font-size: 0.85rem;
       color: var(--member-accent);
-      opacity: 0.75;
+      opacity: 0.8;
     }
     .member-card:hover {
-      transform: translateY(-5px);
+      transform: translateY(-6px);
       border-color: var(--member-accent);
-      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.36);
+      box-shadow: 0 22px 44px rgba(0, 0, 0, 0.38);
     }
     .member-logo-box {
-      width: 84px;
-      height: 84px;
-      margin: 0 auto 12px;
-      border-radius: 22px;
+      width: 132px;
+      height: 132px;
+      margin: 0 auto 16px;
+      border-radius: 30px;
       overflow: hidden;
-      background: rgba(8, 16, 34, 0.88);
-      border: 1.5px solid var(--member-accent);
-      box-shadow: 0 0 24px color-mix(in srgb, var(--member-accent) 28%, transparent);
+      background: rgba(8, 16, 34, 0.9);
+      border: 2px solid var(--member-accent);
+      box-shadow: 0 0 34px color-mix(in srgb, var(--member-accent) 32%, transparent);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 800;
+      font-size: 2rem;
+      font-weight: 900;
     }
     .member-logo-box img { width: 100%; height: 100%; object-fit: cover; }
-    .member-card h3 { font-size: 1.15rem; margin-bottom: 4px; }
-    .member-tag { font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 12px; }
+    .member-card h3 { font-size: 1.45rem; font-weight: 900; margin-bottom: 4px; }
+    .member-tag { font-size: 0.88rem; color: #c7dcf5; display: block; margin-bottom: 14px; font-weight: 700; }
+
+    /* التعريف الظاهر داخل البطاقة قبل الدخول */
+    .member-preview-bio {
+      background: rgba(7, 14, 30, 0.45);
+      border: 1px solid rgba(162, 204, 255, 0.16);
+      border-radius: 18px;
+      padding: 12px 14px;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.86rem;
+      margin-bottom: 14px;
+      line-height: 1.55;
+    }
+    .member-preview-bio p strong { color: #9fc2ee; }
+
     .member-ornament {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 8px;
       flex-wrap: wrap;
-      padding-top: 10px;
-      border-top: 1px dashed rgba(173, 214, 255, 0.18);
-      font-size: 0.73rem;
-      color: #d6e8ff;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(173, 214, 255, 0.2);
+      font-size: 0.8rem;
+      color: #dceeff;
     }
     .orn-chip {
-      padding: 3px 9px;
+      padding: 5px 12px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(173, 214, 255, 0.18);
+      border: 1px solid rgba(173, 214, 255, 0.2);
+    }
+    .orn-chip.cta {
+      border-color: var(--member-accent);
+      color: #ffffff;
+      font-weight: 800;
     }
 
     /* صفحة العضو الخاصة */
@@ -523,11 +540,6 @@
       font-size: 0.84rem;
       color: #cfe4ff;
       margin-bottom: 18px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
     }
     .media-grid {
       display: grid;
@@ -549,8 +561,7 @@
     .media-cover {
       position: relative;
       aspect-ratio: 9 / 14;
-      background:
-        radial-gradient(circle at 50% 35%, rgba(124, 182, 255, 0.16), rgba(8, 15, 32, 0.95));
+      background: radial-gradient(circle at 50% 35%, rgba(124, 182, 255, 0.16), rgba(8, 15, 32, 0.95));
       display: flex;
       align-items: center;
       justify-content: center;
@@ -584,10 +595,9 @@
       align-items: center;
       justify-content: center;
       color: #dceeff;
-      font-weight: 800;
+      font-weight: 900;
       padding: 8px;
       text-align: center;
-      font-size: 0.78rem;
     }
 
     .lightbox {
@@ -629,8 +639,11 @@
     }
     footer strong { color: #e2f0ff; }
 
-    @media (max-width: 720px) {
+    @media (max-width: 980px) {
       .members-grid { grid-template-columns: 1fr; }
+      .member-card { min-height: auto; }
+    }
+    @media (max-width: 640px) {
       .stats-strip { grid-template-columns: 1fr; }
       .profile-logo-square { width: 88px; height: 88px; }
       .member-bio { font-size: 0.82rem; }
@@ -647,7 +660,6 @@
   </button>
   <div class="backdrop" id="backdrop" onclick="toggleMenu()"></div>
 
-  <!-- قائمة جانبية أنيقة بنصوص مفتوحة -->
   <nav class="sidebar" id="sidebar">
     <div>
       <div class="sidebar-brand">
@@ -674,7 +686,6 @@
     <div class="hero">
       <div class="kicker">✦ Amigo’s Showcase</div>
       <div class="main-logo-wrap">
-        <!-- استبدلي شعار_اميقوز.png برابط شعار أميقوز بعد رفعه -->
         <img src="شعار_اميقوز.png" alt="شعار Amigo’s" onerror="showFallback(this, 'Amigo’s')" />
       </div>
       <h1>Amigo’s</h1>
@@ -696,50 +707,68 @@
     </div>
   </section>
 
-  <!-- 2. حساباتهم -->
+  <!-- 2. حساباتهم (بطاقات كبيرة بعرض الصفحة مع الشعار الكبير والتعريف) -->
   <section class="view" id="view-accounts">
     <h1 class="page-title">حساباتهم</h1>
     <p class="page-sub">اضغط على أي عضو لفتح صفحته الخاصة وحساباته وشخصياته.</p>
     <div class="members-grid">
       <div class="member-card" style="--member-accent: var(--accent-brof)" onclick="openMember('brof')">
-        <div class="member-logo-box">
-          <!-- استبدلي شعار_بروف.png برابط شعار بروف -->
-          <img src="شعار_بروف.png" alt="شعار بروف" onerror="showFallback(this, 'B')" />
+        <div>
+          <div class="member-logo-box">
+            <img src="شعار_بروف.png" alt="شعار بروف" onerror="showFallback(this, 'B')" />
+          </div>
+          <h3>Brof</h3>
+          <span class="member-tag">Kick • 180k</span>
+          <div class="member-preview-bio">
+            <p><strong>اسم:</strong> بروف (Brof)</p>
+            <p><strong>كلان:</strong> لفل ون</p>
+            <p><strong>شخصياتهم:</strong> نواف، بروف، حيدر جعفر</p>
+            <p><strong>عدد المشتركين بحساب كيك:</strong> 180k</p>
+          </div>
         </div>
-        <h3>Brof</h3>
-        <span class="member-tag">Kick • 180k</span>
         <div class="member-ornament">
-          <span class="orn-chip">لفل ون</span>
           <span class="orn-chip">3 شخصيات</span>
-          <span class="orn-chip">فتح الملف ↗</span>
+          <span class="orn-chip cta">فتح الملف ↗</span>
         </div>
       </div>
 
       <div class="member-card" style="--member-accent: var(--accent-muvxn)" onclick="openMember('muvxn')">
-        <div class="member-logo-box">
-          <!-- استبدلي شعار_مصعب.png برابط شعار موفكسن -->
-          <img src="شعار_مصعب.png" alt="شعار Muvxn" onerror="showFallback(this, 'M')" />
+        <div>
+          <div class="member-logo-box">
+            <img src="شعار_مصعب.png" alt="شعار Muvxn" onerror="showFallback(this, 'M')" />
+          </div>
+          <h3>Muvxn</h3>
+          <span class="member-tag">Kick • 150k</span>
+          <div class="member-preview-bio">
+            <p><strong>اسم:</strong> مصعب (Muvxn)</p>
+            <p><strong>كلان:</strong> لفل ون</p>
+            <p><strong>شخصياتهم:</strong> مصعب السلطان، نورمن، راشد الماجد، حسنين البرطمي</p>
+            <p><strong>عدد المشتركين بحساب كيك:</strong> 150k</p>
+          </div>
         </div>
-        <h3>Muvxn</h3>
-        <span class="member-tag">Kick • 150k</span>
         <div class="member-ornament">
-          <span class="orn-chip">لفل ون</span>
           <span class="orn-chip">4 شخصيات</span>
-          <span class="orn-chip">فتح الملف ↗</span>
+          <span class="orn-chip cta">فتح الملف ↗</span>
         </div>
       </div>
 
       <div class="member-card" style="--member-accent: var(--accent-ab2dy)" onclick="openMember('ab2dy')">
-        <div class="member-logo-box">
-          <!-- استبدلي شعار_عبادي.png برابط شعار عبادي -->
-          <img src="شعار_عبادي.png" alt="شعار Ab2dy" onerror="showFallback(this, 'A3')" />
+        <div>
+          <div class="member-logo-box">
+            <img src="شعار_عبادي.png" alt="شعار Ab2dy" onerror="showFallback(this, 'A3')" />
+          </div>
+          <h3>Ab2dy</h3>
+          <span class="member-tag">Kick • 150k</span>
+          <div class="member-preview-bio">
+            <p><strong>اسم:</strong> عبادي (Ab2dy)</p>
+            <p><strong>كلان:</strong> لفل ون</p>
+            <p><strong>شخصياتهم:</strong> أبو جيزن، رابح صقر، عبدالله عبدالعزيز</p>
+            <p><strong>عدد المشتركين بحساب كيك:</strong> 150k</p>
+          </div>
         </div>
-        <h3>Ab2dy</h3>
-        <span class="member-tag">Kick • 150k</span>
         <div class="member-ornament">
-          <span class="orn-chip">لفل ون</span>
           <span class="orn-chip">3 شخصيات</span>
-          <span class="orn-chip">فتح الملف ↗</span>
+          <span class="orn-chip cta">فتح الملف ↗</span>
         </div>
       </div>
     </div>
