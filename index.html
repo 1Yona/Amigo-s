@@ -3,371 +3,751 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>أميغوز | Amigo's</title>
+  <title>Amigo’s — موقع تجريبي</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b090c;
-      --panel: #161117;
-      --panel-2: #201721;
-      --text: #f5f2f6;
-      --muted: #b7aebc;
-      --accent: #9b1c31;
-      --accent-soft: rgba(155, 28, 49, 0.22);
-      --border: rgba(255, 255, 255, 0.1);
+      --bg-main: #131F36;
+      --bg-card: #1D2E4D;
+      --bg-soft: #24395E;
+      --border-color: #4A6583;
+      --text-main: #F4F5F0;
+      --text-muted: #A0B0C4;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      font-family: 'Cairo', sans-serif;
     }
 
     body {
-      background: radial-gradient(circle at top, #241118 0%, var(--bg) 55%);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-main);
       min-height: 100vh;
-      line-height: 1.6;
+      overflow-x: hidden;
     }
 
-    .app {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 24px 16px 64px;
-    }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px 20px;
-      margin-bottom: 20px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .brand img {
-      width: 56px;
-      height: 56px;
-      border-radius: 14px;
-      object-fit: cover;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-    }
-
-    .brand h1 {
-      font-size: 1.25rem;
-      letter-spacing: 0.4px;
-    }
-
-    .brand p {
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .nav-item {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      padding: 10px 16px;
+    /* زر القائمة (ثلاث خطوط فوق يمين) */
+    .menu-btn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 1200;
+      width: 48px;
+      height: 48px;
       border-radius: 12px;
-      font-size: 0.95rem;
-      font-weight: 600;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
       cursor: pointer;
-      transition: 0.18s ease;
+    }
+    .menu-btn span {
+      width: 22px;
+      height: 2.5px;
+      background: var(--text-main);
+      border-radius: 3px;
     }
 
-    .nav-item:hover {
-      border-color: rgba(255, 255, 255, 0.28);
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 1050;
+      display: none;
     }
+    .backdrop.show { display: block; }
 
-    .nav-item.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
+    /* القائمة الجانبية (3 خيارات فقط) */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      right: -290px;
+      width: 280px;
+      height: 100%;
+      background: var(--bg-card);
+      border-left: 1px solid var(--border-color);
+      padding: 86px 20px 24px;
+      z-index: 1100;
+      transition: right 0.3s ease;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
+    .sidebar.open { right: 0; }
 
-    .card-top {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    .nav-item {
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-align: right;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .nav-item:hover, .nav-item.active {
+      border-color: var(--text-main);
+      background: var(--bg-soft);
     }
 
-    .card-top img {
-      width: 60px;
-      height: 60px;
-      border-radius: 14px;
+    /* الصفحات */
+    .view {
+      display: none;
+      min-height: 100vh;
+      padding: 88px 16px 40px;
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+    .view.active { display: block; }
+
+    /* الصفحة الرئيسية */
+    .hero {
+      text-align: center;
+      margin-top: 12px;
+      margin-bottom: 44px;
+    }
+    .main-logo-wrap {
+      width: 152px;
+      height: 152px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      padding: 6px;
+      background: linear-gradient(135deg, var(--text-main), var(--border-color));
+      position: relative;
+      overflow: hidden;
+    }
+    .main-logo-wrap img {
+      width: 100%;
+      height: 100%;
       object-fit: cover;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
+      border-radius: 50%;
+      background: var(--bg-card);
+    }
+    .hero h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .disclaimer {
+      max-width: 620px;
+      margin: 0 auto;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 0.95rem;
+      line-height: 1.7;
     }
 
-    .card h2, .card h3 {
-      font-size: 1.08rem;
+    /* شريط متحرك أفقي */
+    .marquee-wrap {
+      overflow: hidden;
+      width: 100%;
+      margin-top: 18px;
     }
-
-    .muted {
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    .chips {
+    .marquee-track {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+      gap: 14px;
+      width: max-content;
+      animation: marqueeMove 26s linear infinite;
     }
-
-    .chip {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.82rem;
-      color: var(--text);
+    .marquee-track:hover { animation-play-state: paused; }
+    @keyframes marqueeMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(50%); }
     }
-
-    .links {
+    .link-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      text-decoration: none;
+      border-radius: 14px;
+      padding: 12px 18px;
+      min-width: 165px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: auto;
+      flex-direction: column;
+      gap: 3px;
+      transition: transform 0.2s, border-color 0.2s;
     }
+    .link-pill:hover {
+      transform: translateY(-3px);
+      border-color: var(--text-main);
+    }
+    .link-pill strong { font-size: 0.98rem; }
+    .link-pill span { font-size: 0.78rem; color: var(--text-muted); }
 
-    .btn {
-      display: inline-flex;
+    /* صفحة حساباتهم */
+    .page-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      margin-bottom: 20px;
+    }
+    .members-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .member-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 18px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .member-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--text-main);
+    }
+    .member-logo-box {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 9px 14px;
-      border-radius: 11px;
-      text-decoration: none;
-      font-size: 0.88rem;
+      font-weight: 800;
+    }
+    .member-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* صفحة العضو الخاصة */
+    .back-btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 8px 14px;
       font-weight: 700;
-      color: #fff;
-      background: var(--btn-color, var(--accent));
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+      margin-bottom: 18px;
     }
 
-    .btn:hover {
-      filter: brightness(1.1);
+    /* صف أفقي ثابت حتى في الجوال: الشعار أقصى اليسار والتعريف بجانبه */
+    .member-header-row {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 22px;
     }
-
-    .empty {
-      background: var(--panel);
-      border: 1px solid var(--border);
+    .member-header-row[dir="ltr"] .member-bio {
+      text-align: right;
+      direction: rtl;
+    }
+    .profile-logo-square {
+      width: 108px;
+      height: 108px;
+      flex-shrink: 0;
       border-radius: 16px;
-      padding: 24px;
+      overflow: hidden;
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      font-weight: 800;
+    }
+    .profile-logo-square img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .member-bio {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.92rem;
+    }
+    .member-bio p strong { color: var(--text-muted); }
+
+    .section-label {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    /* الشخصيات في صف أفقي واحد */
+    .chars-row {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .chars-row.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .chars-row.cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+    .char-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 10px 8px;
       text-align: center;
-      color: var(--muted);
+      min-width: 0;
+    }
+    .char-thumb {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--bg-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .char-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .char-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* صفحة مقاطع وصور عنهم */
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--text-main);
+      color: var(--bg-main);
+    }
+
+    .tags-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .tag-chip {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .tag-chip.active {
+      color: var(--text-main);
+      border-color: var(--text-main);
+      background: var(--bg-soft);
+    }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+    }
+    .media-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      overflow: hidden;
+      text-decoration: none;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+    }
+    .media-cover {
+      aspect-ratio: 9 / 14;
+      background: var(--bg-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      padding: 10px;
+      text-align: center;
+    }
+    .media-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .media-meta {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.85rem;
+    }
+    .media-tag { color: var(--text-muted); font-size: 0.78rem; }
+
+    .fallback-badge {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+      font-weight: 800;
+      padding: 6px;
+      text-align: center;
+      font-size: 0.78rem;
+    }
+
+    @media (max-width: 600px) {
+      .profile-logo-square { width: 88px; height: 88px; }
+      .member-bio { font-size: 0.82rem; }
+      .char-name { font-size: 0.74rem; }
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header>
-      <div class="brand">
-        <img id="headerLogo" alt="Amigo's" />
-        <div>
-          <h1>أميغوز | Amigo's</h1>
-          <p>واجهة الأعضاء والروابط الرسمية</p>
-        </div>
-      </div>
-      <nav id="nav"></nav>
-    </header>
 
-    <main id="content"></main>
-  </div>
+  <!-- زر القائمة (ثلاث خطوط فوق يمين) -->
+  <button class="menu-btn" onclick="toggleMenu()" aria-label="القائمة">
+    <span></span><span></span><span></span>
+  </button>
+
+  <div class="backdrop" id="backdrop" onclick="toggleMenu()"></div>
+
+  <!-- القائمة الجانبية (3 خيارات فقط) -->
+  <nav class="sidebar" id="sidebar">
+    <button class="nav-item active" data-view="home" onclick="openView('home')">الرئيسية</button>
+    <button class="nav-item" data-view="accounts" onclick="openView('accounts')">حساباتهم</button>
+    <button class="nav-item" data-view="media" onclick="openView('media')">مقاطع وصور عنهم</button>
+  </nav>
+
+  <!-- 1. الصفحة الرئيسية -->
+  <section class="view active" id="view-home">
+    <div class="hero">
+      <div class="main-logo-wrap">
+        <!-- استبدلي شعار_اميقوز.png برابط شعار أميقوز بعد رفعه -->
+        <img src="شعار_اميقوز.png" alt="شعار Amigo’s" onerror="showFallback(this, 'Amigo’s')" />
+      </div>
+      <h1>Amigo’s</h1>
+      <p class="disclaimer">
+        هذا الموقع مخصص لحسابات وتعريف لأعضاء سيرفر Amgio’s وتم صنعه من شخص ولا يمت بأي صلة لأعضاء السيرفر [تجريبي]
+      </p>
+    </div>
+
+    <h2 class="section-label">روابط سريعة</h2>
+    <div class="marquee-wrap">
+      <div class="marquee-track" id="home-marquee"></div>
+    </div>
+  </section>
+
+  <!-- 2. صفحة حساباتهم -->
+  <section class="view" id="view-accounts">
+    <h1 class="page-title">حساباتهم</h1>
+    <div class="members-grid">
+      <div class="member-card" onclick="openMember('brof')">
+        <div class="member-logo-box">
+          <!-- استبدلي شعار_بروف.png برابط شعار بروف -->
+          <img src="شعار_بروف.png" alt="شعار بروف" onerror="showFallback(this, 'B')" />
+        </div>
+        <h3>Brof</h3>
+      </div>
+
+      <div class="member-card" onclick="openMember('muvxn')">
+        <div class="member-logo-box">
+          <!-- استبدلي شعار_مصعب.png برابط شعار موفكسن -->
+          <img src="شعار_مصعب.png" alt="شعار Muvxn" onerror="showFallback(this, 'M')" />
+        </div>
+        <h3>Muvxn</h3>
+      </div>
+
+      <div class="member-card" onclick="openMember('ab2dy')">
+        <div class="member-logo-box">
+          <!-- استبدلي شعار_عبادي.png برابط شعار عبادي -->
+          <img src="شعار_عبادي.png" alt="شعار Ab2dy" onerror="showFallback(this, 'A3')" />
+        </div>
+        <h3>Ab2dy</h3>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. صفحة العضو الخاصة (مخفية ولا تُفتح إلا بالضغط على العضو) -->
+  <section class="view" id="view-member">
+    <button class="back-btn" onclick="openView('accounts')">← رجوع إلى حساباتهم</button>
+
+    <!-- صف أفقي ثابت: الشعار أقصى اليسار والتعريف بجانبه -->
+    <div class="member-header-row" dir="ltr">
+      <div class="profile-logo-square" id="member-logo-box"></div>
+      <div class="member-bio" id="member-bio-box"></div>
+    </div>
+
+    <h2 class="section-label">شخصياتهم</h2>
+    <div class="chars-row" id="member-chars-row"></div>
+
+    <h2 class="section-label">حساباتهم</h2>
+    <div class="marquee-wrap">
+      <div class="marquee-track" id="member-marquee"></div>
+    </div>
+  </section>
+
+  <!-- 4. صفحة مقاطع وصور عنهم -->
+  <section class="view" id="view-media">
+    <h1 class="page-title">مقاطع وصور عنهم</h1>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-videos" onclick="switchTab('videos')">مقاطع لهم</button>
+      <button class="tab-btn" id="tab-photos" onclick="switchTab('photos')">صور لهم</button>
+    </div>
+
+    <div class="tags-bar" id="tags-bar"></div>
+    <div class="media-grid" id="media-grid"></div>
+  </section>
 
   <script>
-    const ASSETS = {
-      amigosLogo: "./0FD7F01C-6E68-400F-BBE9-C1971667A139.jpeg",
-      brofLogo: "./017999cd-7e1b-49f2-9883-f3c0a11fb9ad-fullsize_1.webp",
-      muvxnLogo: "./D4874400-4175-4779-A6F8-98FCB36C7876.png",
-      ab2dyLogo: "./ba61af2c-4a00-4765-9ce9-00c6ebee3d27-fullsize.webp"
-    };
-
-    const PLATFORMS = {
-      kick: { label: "Kick", color: "#198754" },
-      tiktok: { label: "TikTok", color: "#2b2d42" },
-      x: { label: "X", color: "#1f242d" },
-      discord: { label: "Discord", color: "#5865F2" },
-      instagram: { label: "Instagram", color: "#9b1c31" }
-    };
-
-    const MEMBERS = [
-      {
-        id: "brof",
-        name: "brof",
-        accent: "#38bdf8",
-        logo: ASSETS.brofLogo,
+    const MEMBERS = {
+      brof: {
+        name: 'بروف (Brof)',
+        clan: 'لفل ون',
+        charactersText: 'نواف، بروف، حيدر جعفر',
+        kickSubs: '180k',
+        logo: 'شعار_بروف.png', // استبدليها برابط شعار بروف
+        fallback: 'B',
         characters: [
-          { name: "نواف", role: "مجرم" },
-          { name: "بروف", role: "عسكري ومسعف" }
+          { name: 'نواف', image: null },
+          { name: 'بروف', image: null },
+          { name: 'حيدر جعفر', image: null }
         ],
         links: [
-          { platform: "kick", url: "https://kick.com" },
-          { platform: "tiktok", url: "https://tiktok.com" }
+          { title: 'Kick', sub: 'kick.com/brof2', url: 'https://kick.com/brof2' },
+          { title: 'WhatsApp', sub: 'قناة الواتساب', url: 'https://whatsapp.com/channel/0029VaeCWaxGpLHGtuhqZd35' },
+          { title: 'Discord', sub: 'discord.gg/migo', url: 'https://discord.gg/migo' },
+          { title: 'TikTok', sub: '@b80', url: 'https://www.tiktok.com/@b80?_t=ZS-8xwUXgcW4Ar&_r=1' },
+          { title: 'X', sub: '@n4wav_', url: 'https://x.com/n4wav_?s=21&t=pY554_86GvlHe_zjLDDN7A' },
+          { title: 'Snapchat', sub: 'سناب بروف', url: 'https://snapchat.com/t/2soHVZkI' },
+          { title: 'Instagram', sub: '@n4wav', url: 'https://www.instagram.com/n4wav?fqnt=cGZoY3l2eDEyYnJk' }
         ]
       },
-      {
-        id: "muvxn",
-        name: "muvxn",
-        accent: "#a855f7",
-        logo: ASSETS.muvxnLogo,
+      muvxn: {
+        name: 'مصعب (Muvxn)',
+        clan: 'لفل ون',
+        charactersText: 'مصعب السلطان، نورمن، راشد الماجد، حسنين البرطمي',
+        kickSubs: '150k',
+        logo: 'شعار_مصعب.png', // استبدليها برابط شعار موفكسن
+        fallback: 'M',
         characters: [
-          { name: "موفسن", role: "أميغوز" }
+          { name: 'مصعب السلطان', image: 'صورة_مصعب_السلطان.png' },
+          { name: 'نورمن', image: 'صورة_نورمن.png' },
+          { name: 'راشد الماجد', image: 'صورة_راشد_الماجد.png' },
+          { name: 'حسنين البرطمي', image: 'صورة_حسنين_البرطمي.png' }
         ],
         links: [
-          { platform: "kick", url: "https://kick.com" },
-          { platform: "x", url: "https://x.com" }
+          { title: 'WhatsApp', sub: 'قناة الواتساب', url: 'https://whatsapp.com/channel/0029VaeCWaxGpLHGtuhqZd35' },
+          { title: 'Snapchat', sub: 'musaab.70', url: 'https://snapchat.com/add/musaab.70?invite_id=y5lIjTcn&locale=en_BH&share_id=5l-ULcmlQ6iqfO1mHL5sbQ&sid=45e4330f076341cbbda67cec12972724' },
+          { title: 'Kick', sub: 'kick.com/muvxn', url: 'https://kick.com/muvxn' },
+          { title: 'Discord', sub: 'discord.gg/migo', url: 'https://discord.gg/migo' },
+          { title: 'Instagram', sub: '@muvxn1', url: 'https://www.instagram.com/muvxn1/' },
+          { title: 'X', sub: '@Muvxn_', url: 'https://twitter.com/Muvxn_' },
+          { title: 'TikTok', sub: '@l4u', url: 'https://www.tiktok.com/@l4u' }
         ]
       },
-      {
-        id: "ab2dy",
-        name: "ab2dy",
-        accent: "#f59e0b",
-        logo: ASSETS.ab2dyLogo,
+      ab2dy: {
+        name: 'عبادي (Ab2dy)',
+        clan: 'لفل ون',
+        charactersText: 'أبو جيزن، رابح صقر، عبدالله عبدالعزيز',
+        kickSubs: '150k',
+        logo: 'شعار_عبادي.png', // استبدليها برابط شعار عبادي
+        fallback: 'A3',
         characters: [
-          { name: "عبودي", role: "أميغوز" }
+          { name: 'أبو جيزن', image: 'صورة_ابو_جيزن.png' },
+          { name: 'رابح صقر', image: 'صورة_رابح_صقر.png' },
+          { name: 'عبدالله عبدالعزيز', image: 'صورة_عبدالله_عبدالعزيز.png' }
         ],
         links: [
-          { platform: "kick", url: "https://kick.com" },
-          { platform: "discord", url: "https://discord.com" }
+          { title: 'Kick', sub: 'kick.com/ab2dy', url: 'https://kick.com/ab2dy' },
+          { title: 'Discord', sub: 'discord.gg/Migo', url: 'https://discord.gg/Migo' },
+          { title: 'X', sub: '@x2bed', url: 'https://x.com/x2bed' },
+          { title: 'WhatsApp', sub: 'قناة الواتساب', url: 'https://whatsapp.com/channel/0029Vajy8hQ2ZjCs85K37d3y' },
+          { title: 'TikTok', sub: '@s2c', url: 'https://www.tiktok.com/@s2c' }
         ]
       }
+    };
+
+    const HASHTAGS = [
+      'الكل',
+      '#مصعب_السلطان',
+      '#موفكسن',
+      '#Muvxn',
+      '#بروف',
+      '#brof2',
+      '#ابوجيزن',
+      '#ابو_جيزن',
+      '#Ab2dy'
     ];
 
-    const TABS = [
-      { id: "members", label: "الأعضاء" },
-      { id: "characters", label: "الشخصيات" },
-      { id: "links", label: "الروابط" }
+    // أضيفي أو عدلي المقاطع هنا (أو اربطي ويدجت خارجي لسحب تيك توك)
+    const VIDEOS = [
+      { title: 'مقطع لمصعب السلطان', tag: '#مصعب_السلطان', author: 'Muvxn', img: 'مقطع_1.png', url: 'https://www.tiktok.com/@l4u' },
+      { title: 'لقطات بروف', tag: '#بروف', author: 'Brof', img: 'مقطع_2.png', url: 'https://www.tiktok.com/@b80' },
+      { title: 'مقطع أبو جيزن', tag: '#ابوجيزن', author: 'Ab2dy', img: 'مقطع_3.png', url: 'https://www.tiktok.com/@s2c' }
     ];
 
-    let activeTab = "members";
+    const PHOTOS = [
+      { title: 'صورة 1', tag: '#Muvxn', author: 'Amigo’s', img: 'صورة_معرض_1.png' },
+      { title: 'صورة 2', tag: '#brof2', author: 'Amigo’s', img: 'صورة_معرض_2.png' },
+      { title: 'صورة 3', tag: '#Ab2dy', author: 'Amigo’s', img: 'صورة_معرض_3.png' }
+    ];
 
-    const headerLogo = document.getElementById("headerLogo");
-    headerLogo.src = ASSETS.amigosLogo;
-    headerLogo.onerror = () => { headerLogo.style.display = "none"; };
+    let activeTab = 'videos';
+    let activeTag = 'الكل';
 
-    function renderNav() {
-      const nav = document.getElementById("nav");
-      nav.innerHTML = TABS.map(tab => `
-        <button
-          type="button"
-          class="nav-item ${tab.id === activeTab ? "active" : ""}"
-          data-tab="${tab.id}"
-        >${tab.label}</button>
-      `).join("");
+    function showFallback(img, text) {
+      const parent = img.parentElement;
+      img.remove();
+      const div = document.createElement('div');
+      div.className = 'fallback-badge';
+      div.textContent = text;
+      parent.appendChild(div);
+    }
 
-      nav.querySelectorAll(".nav-item").forEach(btn => {
-        btn.addEventListener("click", () => {
-          activeTab = btn.dataset.tab;
-          renderNav();
-          renderContent();
-        });
+    function toggleMenu() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('backdrop').classList.toggle('show');
+    }
+
+    function openView(name) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + name).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === name);
       });
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('backdrop').classList.remove('show');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function renderContent() {
-      const content = document.getElementById("content");
+    function renderMarquee(trackId, items) {
+      const track = document.getElementById(trackId);
+      const doubled = [...items, ...items];
+      track.innerHTML = doubled.map(item => `
+        <a class="link-pill" href="${item.url}" target="_blank" rel="noopener noreferrer">
+          <strong>${item.title}</strong>
+          <span>${item.sub}</span>
+        </a>
+      `).join('');
+    }
 
-      if (activeTab === "members") {
-        content.innerHTML = `
-          <div class="grid">
-            ${MEMBERS.map(m => `
-              <article class="card" style="border-top: 3px solid ${m.accent}">
-                <div class="card-top">
-                  <img src="${m.logo}" alt="${m.name}" onerror="this.style.opacity='0.25'" />
-                  <div>
-                    <h2>${m.name}</h2>
-                    <p class="muted">${m.characters.length} شخصيات</p>
-                  </div>
-                </div>
-                <div class="chips">
-                  ${m.characters.map(c => `<span class="chip">${c.name} • ${c.role}</span>`).join("")}
-                </div>
-                <div class="links">
-                  ${m.links.map(l => {
-                    const p = PLATFORMS[l.platform] || { label: l.platform, color: "#9b1c31" };
-                    return `<a class="btn" style="--btn-color:${p.color}" href="${l.url}" target="_blank" rel="noopener">${p.label}</a>`;
-                  }).join("")}
-                </div>
-              </article>
-            `).join("")}
-          </div>
-        `;
-        return;
-      }
+    function openMember(key) {
+      const m = MEMBERS[key];
+      if (!m) return;
 
-      if (activeTab === "characters") {
-        const rows = MEMBERS.flatMap(m =>
-          m.characters.map(c => ({ member: m.name, accent: m.accent, ...c }))
-        );
-        content.innerHTML = `
-          <div class="grid">
-            ${rows.map(r => `
-              <article class="card" style="border-top: 3px solid ${r.accent}">
-                <h3>${r.name}</h3>
-                <p class="muted">العضو: ${r.member}</p>
-                <span class="chip">${r.role}</span>
-              </article>
-            `).join("")}
-          </div>
-        `;
-        return;
-      }
+      const logoBox = document.getElementById('member-logo-box');
+      logoBox.innerHTML = `<img src="${m.logo}" alt="${m.name}" onerror="showFallback(this, '${m.fallback}')" />`;
 
-      content.innerHTML = `
-        <div class="grid">
-          ${MEMBERS.map(m => `
-            <article class="card">
-              <h3>${m.name}</h3>
-              <div class="links">
-                ${m.links.map(l => {
-                  const p = PLATFORMS[l.platform] || { label: l.platform, color: "#9b1c31" };
-                  return `<a class="btn" style="--btn-color:${p.color}" href="${l.url}" target="_blank" rel="noopener">${p.label}</a>`;
-                }).join("")}
-              </div>
-            </article>
-          `).join("")}
-        </div>
+      document.getElementById('member-bio-box').innerHTML = `
+        <p><strong>اسم:</strong> ${m.name}</p>
+        <p><strong>كلان:</strong> ${m.clan}</p>
+        <p><strong>شخصياتهم:</strong> ${m.charactersText}</p>
+        <p><strong>عدد المشتركين بحساب كيك:</strong> ${m.kickSubs}</p>
       `;
+
+      const charsRow = document.getElementById('member-chars-row');
+      charsRow.className = `chars-row cols-${m.characters.length}`;
+      charsRow.innerHTML = m.characters.map(c => `
+        <div class="char-card">
+          <div class="char-thumb">
+            ${c.image
+              ? `<img src="${c.image}" alt="${c.name}" onerror="showFallback(this, '${c.name}')" />`
+              : `<span>?</span>`
+            }
+          </div>
+          <div class="char-name">${c.name}</div>
+        </div>
+      `).join('');
+
+      renderMarquee('member-marquee', m.links);
+      openView('member');
     }
 
-    renderNav();
-    renderContent();
+    function switchTab(tab) {
+      activeTab = tab;
+      document.getElementById('tab-videos').classList.toggle('active', tab === 'videos');
+      document.getElementById('tab-photos').classList.toggle('active', tab === 'photos');
+      renderMedia();
+    }
+
+    function renderTags() {
+      const bar = document.getElementById('tags-bar');
+      bar.innerHTML = HASHTAGS.map(tag => `
+        <button class="tag-chip ${tag === activeTag ? 'active' : ''}" onclick="selectTag('${tag}')">${tag}</button>
+      `).join('');
+    }
+
+    function selectTag(tag) {
+      activeTag = tag;
+      renderTags();
+      renderMedia();
+    }
+
+    function renderMedia() {
+      const source = activeTab === 'videos' ? VIDEOS : PHOTOS;
+      const filtered = activeTag === 'الكل' ? source : source.filter(item => item.tag === activeTag);
+      const grid = document.getElementById('media-grid');
+
+      if (!filtered.length) {
+        grid.innerHTML = `<p class="disclaimer">لا توجد عناصر تحت ${activeTag} حالياً.</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => `
+        <a class="media-card" href="${item.url || '#'}" target="_blank" rel="noopener noreferrer">
+          <div class="media-cover">
+            <img src="${item.img}" alt="${item.title}" onerror="showFallback(this, '${item.img}')" />
+          </div>
+          <div class="media-meta">
+            <strong>${item.title}</strong>
+            <span class="media-tag">${item.tag} • ${item.author}</span>
+          </div>
+        </a>
+      `).join('');
+    }
+
+    renderMarquee('home-marquee', [
+      { title: 'Brof Kick', sub: '180k', url: 'https://kick.com/brof2' },
+      { title: 'Muvxn Kick', sub: '150k', url: 'https://kick.com/muvxn' },
+      { title: 'Ab2dy Kick', sub: '150k', url: 'https://kick.com/ab2dy' },
+      { title: 'Discord', sub: 'discord.gg/migo', url: 'https://discord.gg/migo' }
+    ]);
+    renderTags();
+    renderMedia();
   </script>
 </body>
 </html>
